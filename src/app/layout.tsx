@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Barlow, Barlow_Condensed } from "next/font/google";
 import "./globals.css";
+import { AppShell } from "@/components/shell/AppShell";
 
 // Body text font. Barlow isn't a variable font, so we list the weights we use.
 const barlow = Barlow({
@@ -21,13 +22,20 @@ export const metadata: Metadata = {
   description: "Every Augustana club and IM event in one feed.",
 };
 
+// "cover" lets the phone tab bar sit above the iPhone home indicator correctly.
+export const viewport: Viewport = {
+  viewportFit: "cover",
+};
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
       className={`${barlow.variable} ${barlowCondensed.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <AppShell>{children}</AppShell>
+      </body>
     </html>
   );
 }

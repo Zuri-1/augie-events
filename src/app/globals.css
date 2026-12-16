@@ -1,21 +1,69 @@
 @import "tailwindcss";
 
 /*
-  Theme settings (Tailwind v4 keeps them here in CSS, not in a tailwind.config file).
-  Color tokens from DESIGN.md go in this block once DESIGN.md is added.
-  Until then the only colors are neutral background/foreground.
+  Theme settings from DESIGN.md. Tailwind v4 keeps theme settings here in CSS
+  (there is no tailwind.config file). Each token becomes class names, e.g.
+  --color-ink → bg-ink / text-ink, --text-title → text-title.
 */
-@theme inline {
-  --color-background: #ffffff;
-  --color-foreground: #171717;
+@theme {
+  /* ---- Colors (DESIGN.md §3) ----
+     `--color-*: initial` removes Tailwind's built-in palette (blue-500, etc.),
+     so components can only use these tokens, never raw colors. */
+  --color-*: initial;
+  --color-paper: #ffffff; /* main background */
+  --color-mist: #f1f3f6; /* background band that groups content */
+  --color-ink: #14171c; /* headlines, primary buttons, body text */
+  --color-slate: #4a5260; /* secondary text, meta */
+  --color-hairline: #e2e5ea; /* ONLY input fields and table rows */
+  --color-augie-navy: #002f6c; /* active tab, links, selected, role tags */
+  --color-augie-gold: #ffdd00; /* max one gold element per screen */
+  --color-status-open: #115740;
+  --color-status-live: #0067b9;
+  --color-status-done: #63513d;
+  --color-alert: #9e2a2b; /* deadlines today, destructive actions */
 
-  /* Use as `font-sans` (body) and `font-display` (headings) in class names. */
-  --font-sans: var(--font-barlow);
-  --font-display: var(--font-barlow-condensed);
+  /* ---- Fonts (DESIGN.md §4) ---- font-sans = Barlow, font-display = Barlow Condensed */
+  --font-*: initial;
+  --font-sans: var(--font-barlow), sans-serif;
+  --font-display: var(--font-barlow-condensed), sans-serif;
+
+  /* ---- Text styles (DESIGN.md §4 table): size + line height (+ tracking) ---- */
+  --text-display-xl: 48px;
+  --text-display-xl--line-height: 48px;
+  --text-title: 30px;
+  --text-title--line-height: 32px;
+  --text-section: 15px;
+  --text-section--line-height: 18px;
+  --text-section--letter-spacing: 0.04em;
+  --text-body: 16px;
+  --text-body--line-height: 24px;
+  --text-meta: 13px;
+  --text-meta--line-height: 18px;
+
+  /* ---- Corners (DESIGN.md §5, §9): radius 0 everywhere ----
+     Every rounded-* class resolves to 0. `rounded-full` still makes true
+     circles (status dots, toggle knob), which DESIGN.md allows. */
+  --radius: 0;
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
+  --radius-4xl: 0;
 }
 
-body {
-  background: var(--color-background);
-  color: var(--color-foreground);
-  font-family: var(--font-sans), system-ui, sans-serif;
+/* Base page styles: paper background, ink Barlow body text. */
+@layer base {
+  html {
+    background-color: var(--color-paper);
+  }
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
 }
