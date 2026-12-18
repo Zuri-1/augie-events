@@ -151,6 +151,8 @@ export function EventRow({ event, kicker }: { event: EventPost; kicker?: string 
 export function EventActions({ event }: { event: EventPost }) {
   return (
     <div className="flex gap-2.5">
+      {/* A post without a sign-up link just gets the calendar button. */}
+      {event.signupUrl && (
       <a
         href={event.signupUrl}
         target="_blank"
@@ -161,12 +163,15 @@ export function EventActions({ event }: { event: EventPost }) {
         <ArrowSquareOut size={16} aria-hidden />
         <span className="sr-only">(opens in a new tab)</span>
       </a>
+      )}
       <a
         href={googleCalendarUrl(event)}
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`Add ${event.title} to Google Calendar`}
-        className="flex w-32 shrink-0 items-center justify-center border-2 border-ink bg-paper py-2.5 text-[15px] font-semibold text-ink hover:bg-mist lg:w-36 lg:py-3.5 lg:text-base"
+        className={`flex shrink-0 items-center justify-center border-2 border-ink bg-paper py-2.5 text-[15px] font-semibold text-ink hover:bg-mist lg:py-3.5 lg:text-base ${
+          event.signupUrl ? "w-32 lg:w-36" : "flex-1"
+        }`}
       >
         + Calendar
       </a>

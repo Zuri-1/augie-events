@@ -13,7 +13,7 @@ export function googleCalendarUrl(e: EventPost) {
     dates: `${gcalTime(e.start)}/${gcalTime(e.end)}`,
     ctz: "America/Chicago", // sample times are Central (Rock Island)
     location: e.location,
-    details: `${e.blurb}\n\nSign up: ${e.signupUrl}`,
+    details: [e.blurb, e.signupUrl && `Sign up: ${e.signupUrl}`].filter(Boolean).join("\n\n"),
   });
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
