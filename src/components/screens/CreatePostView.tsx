@@ -87,7 +87,8 @@ export function CreatePostView() {
   const [link, setLink] = useState("");
   const [details, setDetails] = useState("");
   const [preview, setPreview] = useState(false);
-  const [error, setError] = useState("");
+  const [fileError, setFileError] = useState("");
+  const [tried, setTried] = useState(false);
 
   const start = date && time ? `${date}T${time}` : "2027-01-21T19:00";
   const draft = { start, title: title || "Your event", posterTitle: splitTitle(title || "Your event"), poster };
@@ -95,17 +96,21 @@ export function CreatePostView() {
   async function pickPoster(file?: File) {
     if (!file) return;
     if (!file.type.startsWith("image/")) {
-      setError("The poster needs to be an image (JPG or PNG).");
+      setFileError("The poster needs to be an image (JPG or PNG).");
       return;
     }
-    setError("");
+    setFileError("");
     setPoster(await shrinkImage(file));
   }
 
+  // What's still empty. Shown only after a first try at Publish, and it
+  // updates as the fields get filled in.
+  const missing = [!title.trim() && "title", !date && "date", !time && "time", !place.trim() && "place"].filter(Boolean);
+  const error = fileError || (tried && missing.length ? `Add the ${missing.join(", ")} before publishing.` : "");
+
   function publish() {
-    const missing = [!title && "title", !date && "date", !time && "time", !place && "place"].filter(Boolean);
     if (missing.length) {
-      setError(`Add the ${missing.join(", ")} before publishing.`);
+      setTried(true);
       setPreview(false);
       return;
     }
