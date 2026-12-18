@@ -6,7 +6,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { GearSix } from "@phosphor-icons/react/ssr";
-import { HeaderIconButton } from "@/components/ui/ScreenHeader";
+import { Menu } from "@/components/ui/Menu";
 import { HeaderTabs } from "@/components/ui/Tabs";
 import { WIDE, Body, EventRow, Mark } from "@/components/ui/blocks";
 import { ME, SAMPLE_TODAY, eventsByDate, getEvent, getOrg } from "@/lib/sample-data";
@@ -26,15 +26,22 @@ export function MeView() {
   return (
     <>
       {/* Header: the campus photo under an ink scrim (the only gradient allowed). */}
-      <header className="relative shrink-0 overflow-hidden px-5 pt-[34px] pb-3.5 text-paper lg:px-10 lg:pt-20 lg:pb-0">
+      <header className="relative z-10 shrink-0 px-5 pt-[34px] pb-3.5 text-paper lg:px-10 lg:pt-20 lg:pb-0">
         <Image src="/brand/campus.jpg" alt="" fill sizes="(min-width: 1024px) 768px, 100vw" className="object-cover object-[center_40%]" priority />
         <div aria-hidden className="absolute inset-0 bg-linear-to-b from-ink/80 to-ink/95 lg:from-ink/55" />
         <div className={`${WIDE} relative flex flex-col gap-3 lg:gap-5`}>
         <div className="relative flex items-center gap-2.5">
           <h1 className="grow font-display text-title font-bold uppercase lg:text-[56px] lg:leading-[56px]">{ME.name}</h1>
-          <HeaderIconButton label="Settings">
-            <GearSix size={22} aria-hidden />
-          </HeaderIconButton>
+          <Menu
+            label="Settings"
+            icon={<GearSix size={22} aria-hidden />}
+            items={[
+              // Sample-only shortcuts so you can see the Exec and Director screens.
+              { label: "New post (IM Staff view)", href: "/post/new" },
+              { label: "Admin (Director view)", href: "/admin" },
+              { label: "Log out", href: "/", tone: "alert" },
+            ]}
+          />
         </div>
         <p className="relative -mt-1.5 text-meta text-soft lg:-mt-3 lg:text-base">
           Class of {ME.classYear}, following {ME.following.length} clubs and IMs
@@ -72,20 +79,6 @@ export function MeView() {
           <a href="#" className="text-sm font-semibold text-augie-gold">
             Request access
           </a>
-        </div>
-
-        {/* Sample-only shortcuts so you can see the Exec and Director screens. */}
-        <div className="mt-6 flex flex-col gap-1 text-sm">
-          <p className="text-meta text-slate">Preview other roles (sample only)</p>
-          <Link href="/post/new" className="py-1.5 font-semibold text-augie-navy">
-            New post, as IM Staff
-          </Link>
-          <Link href="/admin" className="py-1.5 font-semibold text-augie-navy">
-            Admin, as the Director
-          </Link>
-          <Link href="/" className="py-1.5 font-semibold text-augie-navy">
-            Log out
-          </Link>
         </div>
 
         <div className="mt-auto flex items-center gap-3 pt-8">
