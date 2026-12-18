@@ -1,6 +1,6 @@
 // IM (/ims/[slug])
-// Why it exists: the summary of one intramural (status, deadline, season,
-// last season's standings) with a big link out to IMLeagues, which stays the
+// Why it exists: the summary of one intramural (status, deadline, season)
+// with a big link out to IMLeagues, which stays the
 // real place for teams and sign-ups. We point to it instead of copying it.
 import { notFound } from "next/navigation";
 import { ArrowSquareOut } from "@phosphor-icons/react/ssr";
@@ -73,32 +73,20 @@ export default async function ImPage({ params }: PageProps<"/ims/[slug]">) {
         )}
 
         </div>
-        <div className="flex flex-col gap-0.5 lg:bg-mist lg:p-6">
-        {im.standings.length > 0 && (
-          <>
-            <div className="mt-3 flex items-baseline justify-between lg:mt-0">
-              <SectionLabel>{im.status === "live" ? "Standings" : "Last season"}</SectionLabel>
-              <a href={IMLEAGUES_URL} target="_blank" rel="noopener noreferrer" className="text-meta font-semibold text-augie-navy">
-                Stats on IMLeagues
-              </a>
-            </div>
-            <ol>
-              {im.standings.map((s, i) => (
-                <li key={s.team} className="flex items-center gap-3 py-2">
-                  <span
-                    className={`flex size-6 items-center justify-center font-display font-bold ${
-                      i === 0 ? "bg-augie-gold text-ink" : "text-slate"
-                    }`}
-                  >
-                    {i + 1}
-                  </span>
-                  <span className="grow font-display text-[17px] font-semibold">{s.team}</span>
-                  <span className="font-display text-[17px] font-bold">{s.record}</span>
-                </li>
-              ))}
-            </ol>
-          </>
-        )}
+        {/* Nobody posts scores here. Results stay on IMLeagues, so we point there. */}
+        <div className="mt-4 flex flex-col gap-2 bg-mist p-4 lg:mt-0 lg:p-6">
+          <SectionLabel>Scores and standings</SectionLabel>
+          <p className="text-sm text-slate lg:text-base">Game results, standings and team pages are kept on IMLeagues.</p>
+          <a
+            href={IMLEAGUES_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1.5 text-sm font-semibold text-augie-navy lg:text-base"
+          >
+            See standings on IMLeagues
+            <ArrowSquareOut size={16} aria-hidden />
+            <span className="sr-only">(opens in a new tab)</span>
+          </a>
         </div>
       </Body>
     </>

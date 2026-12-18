@@ -36,7 +36,6 @@ export type Im = {
   season: string;
   games: string;
   teams: string;
-  standings: { team: string; record: string }[];
 };
 
 export type EventPost = {
@@ -128,12 +127,6 @@ export const IMS: Im[] = [
     season: "Jan 18 - Feb 26",
     games: "Mon and Wed nights, Rec Center",
     teams: "3 to 5 players",
-    standings: [
-      { team: "Turf Sharks", record: "4-0" },
-      { team: "Net Gains", record: "3-1" },
-      { team: "Spike Lee", record: "2-2" },
-      { team: "Ball Hogs", record: "0-4" },
-    ],
   },
   {
     slug: "co-rec-volleyball",
@@ -144,12 +137,6 @@ export const IMS: Im[] = [
     season: "Nov 30 - Jan 21",
     games: "Tue and Thu nights, Rec Center",
     teams: "6 players, at least 2 women",
-    standings: [
-      { team: "Spike Lee", record: "6-1" },
-      { team: "Net Gains", record: "5-2" },
-      { team: "Block Party", record: "3-4" },
-      { team: "Dig It", record: "0-7" },
-    ],
   },
   {
     slug: "bowling",
@@ -161,23 +148,16 @@ export const IMS: Im[] = [
     season: "Thu, Jan 21",
     games: "One night, off-campus lanes",
     teams: "4 players, co-rec welcome",
-    standings: [],
   },
   {
     slug: "flag-football",
     name: "Flag Football",
     mark: "FF",
     status: "done",
-    statusNote: "Champion: Turf Sharks",
+    statusNote: "Season over",
     season: "Sep 8 - Oct 30",
     games: "Sun afternoons, upper fields",
     teams: "7 players",
-    standings: [
-      { team: "Turf Sharks", record: "7-0" },
-      { team: "End Zoners", record: "5-2" },
-      { team: "Hail Marys", record: "3-4" },
-      { team: "Fumble Bees", record: "1-6" },
-    ],
   },
   {
     slug: "dodgeball",
@@ -188,7 +168,6 @@ export const IMS: Im[] = [
     season: "Feb 8 - Mar 5",
     games: "Fri nights, Rec Center",
     teams: "6 to 8 players",
-    standings: [],
   },
 ];
 
@@ -311,13 +290,6 @@ export const EVENTS: EventPost[] = [
     likes: 7,
   },
 ];
-
-/** Latest final score, shown as the ink score module on the feed. */
-export const LATEST_SCORE = {
-  label: "Volleyball final",
-  home: { team: "Spike Lee", score: 25 },
-  away: { team: "Net Gains", score: 21 },
-};
 
 /** The pretend signed-in student. */
 export const ME = {

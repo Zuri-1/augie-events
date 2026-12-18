@@ -129,34 +129,6 @@ export function EventActions({ event }: { event: EventPost }) {
   );
 }
 
-/* ---------- ScoreModule: ink band, teams in Chakra Petch, scores in gold ---------- */
-
-export function ScoreModule({
-  label,
-  home,
-  away,
-}: {
-  label: string;
-  home: { team: string; score: number };
-  away: { team: string; score: number };
-}) {
-  return (
-    <div className="-mx-5 flex items-center gap-3.5 bg-ink px-5 py-3 text-paper lg:mx-0">
-      <div className="w-[84px] shrink-0 text-label font-semibold text-soft uppercase">{label}</div>
-      <div className="grow font-display text-lg leading-[22px] font-semibold">
-        {home.team}
-        <br />
-        {away.team}
-      </div>
-      <div className="text-right font-display text-[34px] leading-[38px] font-bold">
-        <span className="text-augie-gold">{home.score}</span>
-        <br />
-        {away.score}
-      </div>
-    </div>
-  );
-}
-
 /* ---------- StatusDot: 8px dot + word ---------- */
 
 const STATUS: Record<ImStatus, { word: string; className: string; dot: string }> = {

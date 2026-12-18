@@ -9,10 +9,9 @@ import Link from "next/link";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { HeaderTabs } from "@/components/ui/Tabs";
 import { SearchExpand } from "@/components/ui/SearchExpand";
-import { Body, EventActions, EventRow, PosterBlock, ScoreModule, SectionLabel } from "@/components/ui/blocks";
+import { Body, EventActions, EventRow, PosterBlock, SectionLabel } from "@/components/ui/blocks";
 import { relativeDay, timeLabel, weekdayShort, daysBetween } from "@/lib/dates";
 import {
-  LATEST_SCORE,
   ME,
   SAMPLE_TODAY,
   categoryLabel,
@@ -62,7 +61,6 @@ export function FeedView() {
   const featured = searching ? undefined : (upcoming.find((e) => e.featured) ?? upcoming[0]);
   const rest = upcoming.filter((e) => e !== featured);
   const deadline = nextDeadline();
-  const showScore = tab === "All" || tab === "IMs" || tab === "Following";
   const mine = eventsByDate().filter((e) => ME.addedToCalendar.includes(e.id) || ME.saved.includes(e.id)).slice(0, 4);
 
   return (
@@ -112,12 +110,6 @@ export function FeedView() {
               <p className="py-10 text-center text-slate">Nothing here yet. Follow a club or IM from Explore.</p>
             )}
 
-            {showScore && (
-              <div className="lg:hidden">
-                <ScoreModule {...LATEST_SCORE} />
-              </div>
-            )}
-
             <section className="flex flex-col">
               {!searching && <SectionLabel className="hidden lg:mb-2 lg:block lg:text-base">Coming up</SectionLabel>}
               <div className="flex flex-col lg:grid lg:grid-cols-2 lg:gap-x-10 lg:gap-y-2">
@@ -135,13 +127,6 @@ export function FeedView() {
                 <span className="font-display text-sm font-bold uppercase">Deadline</span>
                 <span className="text-base font-semibold">{deadlineText(deadline)}</span>
               </Link>
-            )}
-
-            {showScore && (
-              <section className="flex flex-col gap-2">
-                <SectionLabel>Latest score</SectionLabel>
-                <ScoreModule {...LATEST_SCORE} />
-              </section>
             )}
 
             <section className="flex flex-col">
