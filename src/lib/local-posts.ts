@@ -68,13 +68,12 @@ export function useAllEvents() {
   return [...EVENTS, ...local].sort((a, b) => a.start.localeCompare(b.start));
 }
 
-// The post just published, so the feed can scroll to it once.
+// The post just published, so the feed can scroll to it and say so once.
 let justPosted: string | null = null;
 export const markJustPosted = (id: string) => {
   justPosted = id;
 };
-export function takeJustPosted() {
-  const id = justPosted;
+export const getJustPosted = () => justPosted;
+export const clearJustPosted = () => {
   justPosted = null;
-  return id;
-}
+};

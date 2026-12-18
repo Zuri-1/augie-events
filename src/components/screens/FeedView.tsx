@@ -3,7 +3,7 @@
 // Feed screen content. Client-side because the All / IMs / Clubs / Following
 // tabs filter the list as you tap them.
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
@@ -11,6 +11,7 @@ import { HeaderTabs } from "@/components/ui/Tabs";
 import { SearchExpand } from "@/components/ui/SearchExpand";
 import { Body, DateColumn, EventActions, PosterArt, SectionLabel } from "@/components/ui/blocks";
 import { ReactBar } from "@/components/ui/interactive";
+import { clearJustPosted, getJustPosted, isLocalPost, useAllEvents } from "@/lib/local-posts";
 import { relativeDay, timeLabel, weekdayShort, daysBetween } from "@/lib/dates";
 import {
   ME,
@@ -51,9 +52,15 @@ function deadlineText(e: EventPost) {
 }
 
 /** One post: who and when on top, the poster, then sign up, calendar, like and save. */
-function FeedPost({ event: e }: { event: EventPost }) {
+function FeedPost({ event: e, justPosted = false }: { event: EventPost; justPosted?: boolean }) {
   return (
-    <article className="flex flex-col gap-3">
+    <article id={`post-${e.id}`} className="flex scroll-mt-6 flex-col gap-3">
+      {justPosted && (
+        <p role="status" className="bg-ink px-4 py-3 text-sm text-paper">
+          <b className="font-display font-bold text-augie-gold uppercase">Posted.</b> Only this browser can see it until the
+          database is set up.
+        </p>
+      )}
       <Link href={`/events/${e.id}`} className="flex gap-4 text-ink">
         <DateColumn iso={e.start} />
         <div className="flex min-w-0 grow flex-col justify-center gap-[3px]">
@@ -83,9 +90,22 @@ export function FeedView() {
   const [q, setQ] = useState("");
   const searching = q.trim().length > 0;
 
-  const upcoming = eventsByDate().filter(
-    (e) => e.start.slice(0, 10) >= SAMPLE_TODAY && matches(tab, e) && (!searching || matchesSearch(q, e)),
+  const all = useAllEvents();
+  // Posts made in this browser always show, whatever their date.
+  const upcoming = all.filter(
+    (e) =>
+      (isLocalPost(e.id) || e.start.slice(0, 10) >= SAMPLE_TODAY) &&
+      matches(tab, e) &&
+      (!searching || matchesSearch(q, e)),
   );
+
+  // Just published from New post: jump to it and say where it lives.
+  const [posted] = useState(getJustPosted);
+  useEffect(() => {
+    if (!posted) return;
+    clearJustPosted();
+    document.getElementById(`post-${posted}`)?.scrollIntoView({ block: "start" });
+  }, [posted]);
   const deadline = nextDeadline();
   const mine = eventsByDate().filter((e) => ME.addedToCalendar.includes(e.id) || ME.saved.includes(e.id)).slice(0, 4);
 
@@ -125,7 +145,7 @@ export function FeedView() {
             )}
             <div className="flex flex-col gap-12 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-8 lg:gap-y-16">
               {upcoming.map((e) => (
-                <FeedPost key={e.id} event={e} />
+                <FeedPost key={e.id} event={e} justPosted={e.id === posted} />
               ))}
             </div>
           </div>

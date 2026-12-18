@@ -10,7 +10,8 @@ import { HeaderIconButton, ScreenHeader } from "@/components/ui/ScreenHeader";
 import { Body, SectionLabel } from "@/components/ui/blocks";
 import { dateColumn, dayKey, dayLabel, monthName, timeLabel, weekOf } from "@/lib/dates";
 import { googleCalendarUrl } from "@/lib/google-calendar";
-import { ME, SAMPLE_TODAY, eventsByDate, getOrg } from "@/lib/sample-data";
+import { ME, SAMPLE_TODAY, getOrg } from "@/lib/sample-data";
+import { useAllEvents } from "@/lib/local-posts";
 
 // Shift a "YYYY-MM-DD" by n days.
 const shift = (iso: string, n: number) => {
@@ -24,7 +25,8 @@ export function CalendarView() {
   const [added, setAdded] = useState<string[]>(ME.addedToCalendar);
 
   const week = weekOf(selected);
-  const all = eventsByDate().filter(
+  const everything = useAllEvents(); // sample events plus posts made in this browser
+  const all = everything.filter(
     (e) => !mineOnly || added.includes(e.id) || ME.following.includes(e.orgSlug),
   );
   // Show the picked day and the rest of its week.
