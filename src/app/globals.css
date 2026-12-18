@@ -80,3 +80,31 @@
     outline-offset: 2px;
   }
 }
+
+/* ---------- Motion ----------
+   Small, quick movements that confirm a tap. Everything here turns off when
+   the device asks for reduced motion (Settings > Accessibility). */
+@layer components {
+  /* Toggle squash: a toggle button flattens a little while pressed, then
+     springs back. Used on Like, Save and Follow. */
+  .squash {
+    transition: transform 160ms cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .squash:active {
+    transform: scale(1.06, 0.86);
+    transition-duration: 70ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+  .squash:active {
+    transform: none;
+  }
+}

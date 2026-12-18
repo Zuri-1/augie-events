@@ -14,7 +14,7 @@ export function FollowButton({ initial = false }: { initial?: boolean }) {
       type="button"
       aria-pressed={on}
       onClick={() => setOn(!on)}
-      className={`flex-1 py-3 text-[15px] font-semibold ${
+      className={`squash flex-1 py-3 text-[15px] font-semibold ${
         on ? "border-2 border-augie-gold text-augie-gold" : "bg-augie-gold text-ink"
       }`}
     >
@@ -33,7 +33,7 @@ export function ReactBar({ likes, saved = false }: { likes: number; saved?: bool
         type="button"
         aria-pressed={liked}
         onClick={() => setLiked(!liked)}
-        className={`flex items-center gap-1.5 py-2 ${liked ? "text-alert" : "text-slate"}`}
+        className={`squash flex items-center gap-1.5 py-2 ${liked ? "text-alert" : "text-slate"}`}
       >
         <Heart size={20} weight={liked ? "fill" : "regular"} aria-hidden />
         {likes + (liked ? 1 : 0)}
@@ -43,7 +43,7 @@ export function ReactBar({ likes, saved = false }: { likes: number; saved?: bool
         type="button"
         aria-pressed={isSaved}
         onClick={() => setSaved(!isSaved)}
-        className={`flex items-center gap-1.5 py-2 ${isSaved ? "text-augie-navy" : "text-slate"}`}
+        className={`squash flex items-center gap-1.5 py-2 ${isSaved ? "text-augie-navy" : "text-slate"}`}
       >
         <BookmarkSimple size={20} weight={isSaved ? "fill" : "regular"} aria-hidden />
         {isSaved ? "Saved" : "Save"}
