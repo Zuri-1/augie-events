@@ -4,7 +4,7 @@
 // on IMLeagues (or RSVP) and add it to Google Calendar.
 import { notFound } from "next/navigation";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
-import { Body, EventActions, InfoRows, PosterBlock, SectionLabel } from "@/components/ui/blocks";
+import { Body, EventActions, InfoRows, PosterArt, SectionLabel } from "@/components/ui/blocks";
 import { ReactBar, ShareButton } from "@/components/ui/interactive";
 import { dayLabel, weekdayShort, whenLabel } from "@/lib/dates";
 import { EVENTS, ME, categoryLabel, getEvent, getOrg } from "@/lib/sample-data";
@@ -35,17 +35,16 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
         action={<ShareButton title={event.title} />}
         sub={`Posted by ${org?.name} (${org?.type === "im" ? "IM Staff" : "Exec"})`}
       />
-      <Body className="gap-3 lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start lg:gap-12">
-        <div className="lg:sticky lg:top-10">
-        <PosterBlock
-          size="hero"
-          event={event}
-          tag={event.signupBy ? `Sign-ups close ${weekdayShort(event.signupBy)}` : undefined}
-          kicker={categoryLabel(event)}
-          meta={event.blurb}
-        />
+      <Body className="gap-3 lg:grid lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)] lg:items-start lg:gap-12">
+        <div className="-mx-5 lg:sticky lg:top-10 lg:mx-0">
+          <PosterArt
+            event={event}
+            tag={event.signupBy ? `Sign-ups close ${weekdayShort(event.signupBy)}` : undefined}
+            kicker={categoryLabel(event)}
+          />
         </div>
         <div className="flex flex-col gap-3 lg:gap-5">
+        <p className="text-body lg:text-lg">{event.blurb}</p>
         <InfoRows rows={rows} />
         <EventActions event={event} />
         <ReactBar likes={event.likes} saved={ME.saved.includes(event.id)} />

@@ -71,6 +71,51 @@ export function PosterBlock({
   );
 }
 
+/* ---------- PosterArt: the poster itself, the heart of every post ----------
+   Shows the uploaded poster at its own shape. Posts without one get a
+   typographic stand-in in the house style, so the feed never has a hole. */
+
+export function PosterArt({
+  event,
+  kicker,
+  tag,
+  className = "",
+}: {
+  event: Pick<EventPost, "start" | "posterTitle" | "title" | "poster">;
+  kicker: string;
+  tag?: string;
+  className?: string;
+}) {
+  const d = dateColumn(event.start);
+  return (
+    <div className={`flex w-full flex-col bg-ink @container ${className}`}>
+      {/* The deadline tag sits on top of the poster, never over its artwork. */}
+      {tag && (
+        <div className="self-start bg-augie-gold px-2.5 py-1 font-display text-sm font-bold text-ink uppercase lg:px-3 lg:py-1.5">
+          {tag}
+        </div>
+      )}
+      {event.poster ? (
+        // Plain <img>: uploads are local files with no size known ahead of time.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={event.poster} alt={`Poster for ${event.title}`} className="block h-auto w-full" />
+      ) : (
+        <div className="flex aspect-[4/5] flex-col justify-end gap-2 p-6 text-paper lg:p-8">
+          <div className="text-label font-semibold text-soft uppercase lg:text-sm">{kicker}</div>
+          <div className="font-display text-[clamp(28px,12cqw,64px)] leading-[0.95] font-bold break-words uppercase">
+            {event.posterTitle[0]}
+            <br />
+            {event.posterTitle[1]}
+          </div>
+          <div className="font-display text-2xl font-bold text-augie-gold uppercase">
+            {d.day} {d.month} {d.num}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /* ---------- Date column + EventRow (the list pattern on white) ---------- */
 
 export function DateColumn({ iso }: { iso: string }) {
@@ -121,7 +166,7 @@ export function EventActions({ event }: { event: EventPost }) {
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`Add ${event.title} to Google Calendar`}
-        className="flex w-32 shrink-0 items-center justify-center border-2 border-ink bg-paper py-2.5 text-[15px] font-semibold text-ink hover:bg-mist lg:w-52 lg:py-3.5 lg:text-base"
+        className="flex w-32 shrink-0 items-center justify-center border-2 border-ink bg-paper py-2.5 text-[15px] font-semibold text-ink hover:bg-mist lg:w-36 lg:py-3.5 lg:text-base"
       >
         + Calendar
       </a>

@@ -9,7 +9,8 @@ import Link from "next/link";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { HeaderTabs } from "@/components/ui/Tabs";
 import { SearchExpand } from "@/components/ui/SearchExpand";
-import { Body, EventActions, EventRow, PosterBlock, SectionLabel } from "@/components/ui/blocks";
+import { Body, DateColumn, EventActions, PosterArt, SectionLabel } from "@/components/ui/blocks";
+import { ReactBar } from "@/components/ui/interactive";
 import { relativeDay, timeLabel, weekdayShort, daysBetween } from "@/lib/dates";
 import {
   ME,
@@ -49,6 +50,34 @@ function deadlineText(e: EventPost) {
   return `${name} sign-ups close ${relativeDay(SAMPLE_TODAY, e.signupBy!)}, ${timeLabel(e.signupBy!)}`;
 }
 
+/** One post: who and when on top, the poster, then sign up, calendar, like and save. */
+function FeedPost({ event: e }: { event: EventPost }) {
+  return (
+    <article className="flex flex-col gap-3">
+      <Link href={`/events/${e.id}`} className="flex gap-4 text-ink">
+        <DateColumn iso={e.start} />
+        <div className="flex min-w-0 grow flex-col justify-center gap-[3px]">
+          <div className="font-display text-meta font-semibold text-augie-navy uppercase">{categoryLabel(e)}</div>
+          <h2 className="font-display text-[21px] leading-6 font-bold">{e.title}</h2>
+          <div className="text-meta text-slate">
+            {timeLabel(e.start)}, {e.location}
+          </div>
+        </div>
+      </Link>
+      {/* Full width on phones, like a poster on a wall. */}
+      <Link href={`/events/${e.id}`} aria-label={`Open ${e.title}`} className="-mx-5 lg:mx-0">
+        <PosterArt
+          event={e}
+          kicker={categoryLabel(e)}
+          tag={e.signupBy ? `Sign-ups close ${weekdayShort(e.signupBy)}` : undefined}
+        />
+      </Link>
+      <EventActions event={e} />
+      <ReactBar likes={e.likes} saved={ME.saved.includes(e.id)} />
+    </article>
+  );
+}
+
 export function FeedView() {
   const [tab, setTab] = useState<Tab>("All");
   const [q, setQ] = useState("");
@@ -57,9 +86,6 @@ export function FeedView() {
   const upcoming = eventsByDate().filter(
     (e) => e.start.slice(0, 10) >= SAMPLE_TODAY && matches(tab, e) && (!searching || matchesSearch(q, e)),
   );
-  // While searching, skip the big poster and just list what matches.
-  const featured = searching ? undefined : (upcoming.find((e) => e.featured) ?? upcoming[0]);
-  const rest = upcoming.filter((e) => e !== featured);
   const deadline = nextDeadline();
   const mine = eventsByDate().filter((e) => ME.addedToCalendar.includes(e.id) || ME.saved.includes(e.id)).slice(0, 4);
 
@@ -85,39 +111,23 @@ export function FeedView() {
 
       <Body>
         <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-12">
-          {/* Main column */}
-          <div className="flex min-w-0 flex-col gap-4 lg:gap-10">
-            {featured ? (
-              <div className="flex flex-col gap-2.5 lg:gap-3">
-                <Link href={`/events/${featured.id}`} aria-label={featured.title}>
-                  <PosterBlock
-                    size="hero"
-                    event={featured}
-                    tag={featured.signupBy ? `Sign-ups close ${weekdayShort(featured.signupBy)}` : undefined}
-                    kicker={categoryLabel(featured)}
-                    meta={`${timeLabel(featured.start)}, ${featured.location}${featured.teams ? `, teams of ${featured.teams.split(" ")[0]}` : ""}`}
-                  />
-                </Link>
-                <EventActions event={featured} />
-              </div>
-            ) : searching ? (
+          {/* Main column: one poster post after another, soonest first. */}
+          <div className="flex min-w-0 flex-col gap-4">
+            {searching && (
               <p className="text-meta text-slate" role="status">
                 {upcoming.length === 0
                   ? `No events match "${q}"`
                   : `${upcoming.length} ${upcoming.length === 1 ? "event matches" : "events match"} "${q}"`}
               </p>
-            ) : (
+            )}
+            {!searching && upcoming.length === 0 && (
               <p className="py-10 text-center text-slate">Nothing here yet. Follow a club or IM from Explore.</p>
             )}
-
-            <section className="flex flex-col">
-              {!searching && <SectionLabel className="hidden lg:mb-2 lg:block lg:text-base">Coming up</SectionLabel>}
-              <div className="flex flex-col lg:grid lg:grid-cols-2 lg:gap-x-10 lg:gap-y-2">
-                {rest.map((e) => (
-                  <EventRow key={e.id} event={e} />
-                ))}
-              </div>
-            </section>
+            <div className="flex flex-col gap-12 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-8 lg:gap-y-16">
+              {upcoming.map((e) => (
+                <FeedPost key={e.id} event={e} />
+              ))}
+            </div>
           </div>
 
           {/* Laptop side rail */}

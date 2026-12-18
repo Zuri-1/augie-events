@@ -42,6 +42,7 @@ export type EventPost = {
   id: string;
   title: string;
   posterTitle: [string, string]; // two lines for the poster block
+  poster?: string; // the uploaded poster image (from the graphic design team or the club)
   orgSlug: string; // who posted it (club slug or "rec-sports")
   imSlug?: string; // which IM it belongs to, if any
   start: string; // ISO local time (Central)
@@ -176,6 +177,7 @@ export const EVENTS: EventPost[] = [
     id: "im-bowling-night",
     title: "IM Bowling Night",
     posterTitle: ["Bowling", "Night"],
+    poster: "/posters/bowling-night.svg",
     orgSlug: "rec-sports",
     imSlug: "bowling",
     start: "2027-01-21T20:00",
@@ -212,6 +214,7 @@ export const EVENTS: EventPost[] = [
     id: "first-timer-bouldering",
     title: "First-timer bouldering",
     posterTitle: ["First-timer", "Bouldering"],
+    poster: "/posters/first-timer-bouldering.svg",
     orgSlug: "climbing-club",
     start: "2027-01-15T18:30",
     end: "2027-01-15T20:30",
@@ -240,6 +243,7 @@ export const EVENTS: EventPost[] = [
     id: "movie-night",
     title: "Movie night",
     posterTitle: ["Movie", "Night"],
+    poster: "/posters/movie-night.svg",
     orgSlug: "film-society",
     start: "2027-01-16T19:00",
     end: "2027-01-16T21:30",
