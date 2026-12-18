@@ -24,7 +24,7 @@ Final look (Dec 18): **option D**, the Scoreboard + Poster mix. Dark ink bands w
 | `slate` | #4A5260 | Secondary text, meta info |
 | `soft` | #A9B0BC | Inactive tabs and secondary text on ink |
 | `augie-gold` | #FFDD00 | Big dates on posters, scores, deadline tags, active tab bar and underline, Follow / IMLeagues buttons on ink, selected calendar day |
-| `augie-navy` | #002F6C | Category labels on white (e.g. "CLUB · CLIMBING CLUB"), text links on white, role tags |
+| `augie-navy` | #1D4F91 | Category labels on white (e.g. "CLUB · CLIMBING CLUB"), text links on white, role tags |
 | `status-open` | #115740 | "Open" status dot + word |
 | `status-live` | #0067B9 | "In season" status dot + word |
 | `status-done` | #63513D | "Finished" status dot + word |
