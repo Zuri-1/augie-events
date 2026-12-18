@@ -15,7 +15,7 @@ export function HeaderTabs<T extends string>({
   label: string;
 }) {
   return (
-    <div role="tablist" aria-label={label} className="flex gap-[22px] font-display text-[15px] font-semibold uppercase">
+    <div role="tablist" aria-label={label} className="flex gap-[22px] font-display text-[15px] font-semibold uppercase lg:gap-9 lg:text-lg">
       {tabs.map((tab) => {
         const on = tab === active;
         return (
@@ -25,7 +25,7 @@ export function HeaderTabs<T extends string>({
             role="tab"
             aria-selected={on}
             onClick={() => onSelect(tab)}
-            className={`border-b-[3px] pb-1.5 uppercase ${
+            className={`border-b-[3px] pb-1.5 uppercase lg:border-b-4 lg:pb-4 ${
               on ? "border-augie-gold text-paper" : "border-transparent text-soft hover:text-paper"
             }`}
           >

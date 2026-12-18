@@ -5,7 +5,7 @@
 import { notFound } from "next/navigation";
 import { EnvelopeSimple } from "@phosphor-icons/react/ssr";
 import { BackLink } from "@/components/ui/ScreenHeader";
-import { Body, EventRow, SectionLabel } from "@/components/ui/blocks";
+import { WIDE, Body, EventRow, SectionLabel } from "@/components/ui/blocks";
 import { FollowButton } from "@/components/ui/interactive";
 import { ME, ORGS, eventsByDate, getOrg } from "@/lib/sample-data";
 
@@ -21,14 +21,15 @@ export default async function ClubPage({ params }: PageProps<"/clubs/[slug]">) {
 
   return (
     <>
-      <header className="flex shrink-0 flex-col gap-2.5 bg-ink px-5 pt-[18px] pb-5 text-paper lg:px-8 lg:pt-8">
+      <header className="shrink-0 bg-ink px-5 pt-[18px] pb-5 text-paper lg:px-10 lg:pt-10 lg:pb-10">
+        <div className={`${WIDE} flex flex-col gap-2.5 lg:gap-3`}>
         <BackLink href="/explore" />
         <div className="font-display text-meta font-semibold text-augie-gold uppercase">Club · {club.category}</div>
-        <h1 className="font-display text-[36px] leading-[38px] font-bold uppercase">{club.name}</h1>
+        <h1 className="font-display text-[36px] leading-[38px] lg:text-[64px] lg:leading-[64px] font-bold uppercase">{club.name}</h1>
         <p className="text-meta text-soft">
           {club.members} members · {club.meets}
         </p>
-        <div className="mt-1.5 flex gap-2.5">
+        <div className="mt-1.5 flex gap-2.5 lg:max-w-md">
           <FollowButton initial={ME.following.includes(club.slug)} />
           <a
             href="#"
@@ -37,10 +38,12 @@ export default async function ClubPage({ params }: PageProps<"/clubs/[slug]">) {
             Email officers
           </a>
         </div>
+        </div>
       </header>
 
-      <Body className="gap-1 pt-3.5">
-        <p className="text-[15px] leading-[22px]">{club.blurb}</p>
+      <Body className="gap-1 pt-3.5 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-16">
+        <div className="flex flex-col gap-1">
+        <p className="text-[15px] leading-[22px] lg:text-xl lg:leading-8">{club.blurb}</p>
 
         <SectionLabel className="mt-2.5">Next up</SectionLabel>
         {events.length ? (
@@ -49,10 +52,12 @@ export default async function ClubPage({ params }: PageProps<"/clubs/[slug]">) {
           <p className="py-3 text-meta text-slate">Nothing posted yet</p>
         )}
 
-        <SectionLabel className="mt-1.5">Officers</SectionLabel>
+        </div>
+        <div className="flex flex-col gap-1 lg:bg-mist lg:p-6">
+        <SectionLabel className="mt-1.5 lg:mt-0">Officers</SectionLabel>
         {club.officers.map((p) => (
           <div key={p.name} className="flex items-center gap-3 py-2">
-            <div className="flex size-[38px] items-center justify-center bg-mist font-display font-bold">{p.initials}</div>
+            <div className="flex size-[38px] items-center justify-center bg-mist font-display lg:bg-paper font-bold">{p.initials}</div>
             <div className="grow">
               <div className="text-[15px] font-semibold">{p.name}</div>
               <div className="text-meta text-slate">{p.title}</div>
@@ -63,6 +68,7 @@ export default async function ClubPage({ params }: PageProps<"/clubs/[slug]">) {
           </div>
         ))}
         {club.instagram && <p className="mt-1 text-meta text-slate">{club.instagram} on Instagram</p>}
+        </div>
       </Body>
     </>
   );

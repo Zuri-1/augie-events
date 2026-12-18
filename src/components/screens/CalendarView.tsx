@@ -43,7 +43,7 @@ export function CalendarView() {
           </HeaderIconButton>
         }
       >
-        <div className="-mx-1 flex" role="group" aria-label="Pick a day">
+        <div className="-mx-1 flex lg:hidden" role="group" aria-label="Pick a day">
           {week.map((d) => {
             const c = dateColumn(d);
             const on = d === selected;
@@ -62,10 +62,68 @@ export function CalendarView() {
             );
           })}
         </div>
+        {/* Laptop: week switcher in the header; the days are columns below. */}
+        <div className="hidden items-center gap-6 pb-5 lg:flex">
+          <span className="font-display text-lg font-semibold text-soft uppercase">
+            Week of {dayLabel(week[0])}
+          </span>
+          <button type="button" onClick={() => setSelected(shift(week[0], -7))} className="text-sm font-semibold text-paper underline">
+            Last week
+          </button>
+          <button type="button" onClick={() => setSelected(shift(week[0], 7))} className="text-sm font-semibold text-paper underline">
+            Next week
+          </button>
+        </div>
       </ScreenHeader>
 
-      <Body className="pt-3.5">
+      <Body className="pt-3.5 lg:pt-0">
         {mineOnly && <p className="mb-2 text-meta text-slate">Showing only events you added or follow.</p>}
+
+        {/* Laptop: the whole week as 7 columns */}
+        <div className="hidden lg:grid lg:grid-cols-7 lg:gap-px lg:bg-mist">
+          {week.map((d) => {
+            const c = dateColumn(d);
+            const isToday = d === SAMPLE_TODAY;
+            const list = all.filter((e) => dayKey(e.start) === d);
+            return (
+              <section key={d} className="flex min-h-[420px] min-w-0 flex-col bg-paper">
+                <div className={`px-3 py-3 font-display ${isToday ? "bg-augie-gold text-ink" : "bg-ink text-paper"}`}>
+                  <div className={`text-label font-semibold ${isToday ? "" : "text-soft"}`}>{isToday ? "TODAY" : c.day}</div>
+                  <div className="text-[32px] leading-9 font-bold">{c.num}</div>
+                </div>
+                <div className="flex flex-col gap-1 p-3">
+                  {list.length === 0 && <p className="py-2 text-meta text-slate">Nothing posted</p>}
+                  {list.map((e) => (
+                    <div key={e.id} className="flex flex-col gap-0.5 py-2">
+                      <span className="font-display text-sm font-bold">{timeLabel(e.start, true)}</span>
+                      <Link href={`/events/${e.id}`} className="font-display text-base leading-5 font-bold text-ink hover:text-augie-navy">
+                        {e.title}
+                      </Link>
+                      <span className="text-meta text-slate">{e.location}</span>
+                      {added.includes(e.id) ? (
+                        <span className="text-meta font-semibold text-status-open">Added</span>
+                      ) : (
+                        <a
+                          href={googleCalendarUrl(e)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => setAdded([...added, e.id])}
+                          aria-label={`Add ${e.title} to Google Calendar`}
+                          className="text-meta font-semibold text-augie-navy"
+                        >
+                          + Add
+                        </a>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+
+        {/* Phone: the picked day and the rest of its week, as a list */}
+        <div className="lg:hidden">
         {days.map((d) => {
           const list = all.filter((e) => dayKey(e.start) === d);
           return (
@@ -104,7 +162,9 @@ export function CalendarView() {
           );
         })}
 
-        <div className="mt-4 flex justify-between text-sm font-semibold">
+        </div>
+
+        <div className="mt-4 flex justify-between text-sm font-semibold lg:hidden">
           <button type="button" onClick={() => setSelected(shift(week[0], -7))} className="py-2 text-augie-navy">
             Last week
           </button>

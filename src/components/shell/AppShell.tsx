@@ -2,8 +2,8 @@
 // - Desktop (wide screens): ink left sidebar with logo, app name and links.
 // - Phone (narrow screens): ink bottom tab bar. Detail screens (an event,
 //   New post, Admin) hide it with phoneTabs={false} and use a back arrow.
-// Page content sits in a centered column so it reads like the phone design
-// on big screens too.
+// On laptops each page uses the full width and lines up on a 1200px column
+// (WIDE in components/ui/blocks.tsx).
 
 import { Suspense } from "react";
 import Link from "next/link";
@@ -45,7 +45,7 @@ export function AppShell({
 
       {/* Page content. Bottom padding keeps it clear of the phone tab bar. */}
       <div className={`flex-1 lg:pb-0 lg:pl-60 ${phoneTabs ? "pb-20" : ""}`}>
-        <div className="mx-auto flex min-h-full max-w-3xl flex-col">{children}</div>
+        <div className="flex min-h-full flex-col">{children}</div>
       </div>
 
       {/* Phone bottom tab bar (hidden on desktop) */}

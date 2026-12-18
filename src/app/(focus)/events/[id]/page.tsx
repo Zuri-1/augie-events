@@ -35,13 +35,17 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
         action={<ShareButton title={event.title} />}
         sub={`Posted by ${org?.name} · ${org?.type === "im" ? "IM Staff" : "Exec"}`}
       />
-      <Body className="gap-3">
+      <Body className="gap-3 lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start lg:gap-12">
+        <div className="lg:sticky lg:top-10">
         <PosterBlock
+          size="hero"
           event={event}
           tag={event.signupBy ? `Sign-ups close ${weekdayShort(event.signupBy)}` : undefined}
           kicker={categoryLabel(event)}
           meta={event.blurb}
         />
+        </div>
+        <div className="flex flex-col gap-3 lg:gap-5">
         <InfoRows rows={rows} />
         <EventActions event={event} />
         <ReactBar likes={event.likes} saved={ME.saved.includes(event.id)} />
@@ -59,6 +63,7 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
             ))}
           </section>
         )}
+        </div>
       </Body>
     </>
   );

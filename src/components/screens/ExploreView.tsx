@@ -46,7 +46,7 @@ export function ExploreView() {
         <label htmlFor="q" className="sr-only">
           Search
         </label>
-        <div className="flex h-[46px] items-center gap-2.5 bg-mist px-3.5 text-slate">
+        <div className="flex h-[46px] items-center gap-2.5 bg-mist px-3.5 text-slate lg:mb-6 lg:h-14 lg:max-w-xl">
           <MagnifyingGlass size={20} aria-hidden />
           <input
             id="q"
@@ -59,9 +59,9 @@ export function ExploreView() {
         </div>
 
         {tab === "IMs" && (
-          <>
+          <div className="flex flex-col gap-1.5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-12">
             {featured && !q && (
-              <Link href={`/ims/${featured.slug}`} className="mt-2.5" aria-label={featured.name}>
+              <Link href={`/ims/${featured.slug}`} className="mt-2.5 lg:sticky lg:top-10 lg:mt-0" aria-label={featured.name}>
                 <PosterBlock
                   size="md"
                   event={{ start: featured.signupBy!, posterTitle: splitTitle(featured.name) }}
@@ -71,25 +71,28 @@ export function ExploreView() {
                 />
               </Link>
             )}
-            <SectionLabel className="mt-3.5">All IMs</SectionLabel>
-            {ims.map((im) => (
-              <Link key={im.slug} href={`/ims/${im.slug}`} className="flex items-center gap-3.5 py-3 text-ink">
-                <Mark>{im.mark}</Mark>
-                <div className="grow">
-                  <div className="font-display text-[19px] font-bold">{im.name}</div>
-                  <div className="text-meta text-slate">{im.statusNote}</div>
-                </div>
-                <StatusDot status={im.status} />
-              </Link>
-            ))}
-          </>
+            <div className="flex flex-col">
+              <SectionLabel className="mt-3.5 lg:mt-0">All IMs</SectionLabel>
+              {ims.map((im) => (
+                <Link key={im.slug} href={`/ims/${im.slug}`} className="flex items-center gap-3.5 py-3 text-ink hover:bg-mist lg:-mx-3 lg:px-3">
+                  <Mark>{im.mark}</Mark>
+                  <div className="grow">
+                    <div className="font-display text-[19px] font-bold">{im.name}</div>
+                    <div className="text-meta text-slate">{im.statusNote}</div>
+                  </div>
+                  <StatusDot status={im.status} />
+                </Link>
+              ))}
+            </div>
+          </div>
         )}
 
         {tab === "Clubs" && (
           <>
-            <SectionLabel className="mt-3.5">All clubs</SectionLabel>
+            <SectionLabel className="mt-3.5 lg:mt-0">All clubs</SectionLabel>
+            <div className="flex flex-col lg:grid lg:grid-cols-2 lg:gap-x-12">
             {clubs.map((c) => (
-              <Link key={c.slug} href={`/clubs/${c.slug}`} className="flex items-center gap-3.5 py-3 text-ink">
+              <Link key={c.slug} href={`/clubs/${c.slug}`} className="flex items-center gap-3.5 py-3 text-ink hover:bg-mist lg:-mx-3 lg:px-3">
                 <Mark>
                   {c.name
                     .split(" ")
@@ -106,15 +109,18 @@ export function ExploreView() {
                 </div>
               </Link>
             ))}
+            </div>
           </>
         )}
 
         {tab === "Events" && (
           <>
-            <SectionLabel className="mt-3.5">From {dayLabel(SAMPLE_TODAY)} on</SectionLabel>
-            {events.map((e) => (
-              <EventRow key={e.id} event={e} />
-            ))}
+            <SectionLabel className="mt-3.5 lg:mt-0">From {dayLabel(SAMPLE_TODAY)} on</SectionLabel>
+            <div className="flex flex-col lg:grid lg:grid-cols-2 lg:gap-x-12">
+              {events.map((e) => (
+                <EventRow key={e.id} event={e} />
+              ))}
+            </div>
           </>
         )}
 

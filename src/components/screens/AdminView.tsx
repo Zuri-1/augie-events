@@ -23,7 +23,7 @@ export function AdminView() {
       <ScreenHeader title="Admin" backHref="/me">
         <HeaderTabs label="Admin sections" tabs={TABS} active={tab} onSelect={setTab} />
       </ScreenHeader>
-      <Body className="gap-1">
+      <Body className="gap-1 lg:*:max-w-3xl">
         {reports.length > 0 && tab === "People" && (
           <div className="flex items-center gap-2.5 bg-alert-tint px-3.5 py-3 text-sm font-semibold text-alert">
             <span className="grow">

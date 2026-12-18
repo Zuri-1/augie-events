@@ -7,7 +7,24 @@ import { dateColumn, timeLabel } from "@/lib/dates";
 import { googleCalendarUrl } from "@/lib/google-calendar";
 import { categoryLabel, type EventPost, type ImStatus } from "@/lib/sample-data";
 
+/* ---------- Wide-screen container ----------
+   On laptops every screen lines up on one 1200px column next to the sidebar. */
+export const WIDE = "mx-auto w-full max-w-[1200px]";
+
 /* ---------- PosterBlock: ink block, gold tag, gold date column, uppercase title ---------- */
+
+// Sizes: "md" (lists), "lg" (phone feed), "hero" (lg on phones, big on laptops)
+const POSTER_SIZES = {
+  md: { box: "h-[184px]", title: "text-poster", date: "text-[46px] leading-[46px]", col: "w-[68px] pl-4 pb-[18px]", text: "pb-[18px] pr-4" },
+  lg: { box: "h-[214px]", title: "text-[44px] leading-[44px]", date: "text-[46px] leading-[46px]", col: "w-[68px] pl-4 pb-[18px]", text: "pb-[18px] pr-4" },
+  hero: {
+    box: "h-[214px] lg:h-[360px]",
+    title: "text-[44px] leading-[44px] lg:text-[84px] lg:leading-[80px]",
+    date: "text-[46px] leading-[46px] lg:text-[88px] lg:leading-[84px]",
+    col: "w-[68px] pl-4 pb-[18px] lg:w-[132px] lg:pl-8 lg:pb-8",
+    text: "pb-[18px] pr-4 lg:pb-8 lg:pr-8",
+  },
+} as const;
 
 export function PosterBlock({
   event,
@@ -20,33 +37,35 @@ export function PosterBlock({
   tag?: string; // gold tag top-left, e.g. "Sign-ups close Tue"
   kicker: string; // small label above the title, e.g. "IM · Rec Sports"
   meta: string; // line under the title
-  size?: "lg" | "md";
+  size?: keyof typeof POSTER_SIZES;
 }) {
   const d = dateColumn(event.start);
+  const z = POSTER_SIZES[size];
+  const big = size === "hero";
   return (
-    <div className={`relative flex bg-ink text-paper ${size === "lg" ? "h-[214px]" : "h-[184px]"}`}>
+    <div className={`relative flex bg-ink text-paper ${z.box}`}>
       {tag && (
-        <div className="absolute top-0 left-0 bg-augie-gold px-2.5 py-1 font-display text-sm font-bold text-ink uppercase">
+        <div
+          className={`absolute top-0 left-0 bg-augie-gold px-2.5 py-1 font-display text-sm font-bold text-ink uppercase ${
+            big ? "lg:px-4 lg:py-2 lg:text-lg" : ""
+          }`}
+        >
           {tag}
         </div>
       )}
-      <div className="w-[68px] shrink-0 self-end pb-[18px] pl-4 font-display">
-        <div className="text-meta font-semibold text-soft">{d.day}</div>
-        <div className="text-[46px] leading-[46px] font-bold text-augie-gold">{d.num}</div>
-        <div className="text-meta font-semibold text-soft">{d.month}</div>
+      <div className={`shrink-0 self-end font-display ${z.col}`}>
+        <div className={`text-meta font-semibold text-soft ${big ? "lg:text-lg" : ""}`}>{d.day}</div>
+        <div className={`font-bold text-augie-gold ${z.date}`}>{d.num}</div>
+        <div className={`text-meta font-semibold text-soft ${big ? "lg:text-lg" : ""}`}>{d.month}</div>
       </div>
-      <div className="flex min-w-0 flex-col gap-1 self-end pr-4 pb-[18px] pl-1.5">
-        <div className="text-label font-semibold text-soft uppercase">{kicker}</div>
-        <div
-          className={`font-display font-bold uppercase ${
-            size === "lg" ? "text-[44px] leading-[44px]" : "text-poster"
-          }`}
-        >
+      <div className={`flex min-w-0 flex-col gap-1 self-end pl-1.5 ${z.text}`}>
+        <div className={`text-label font-semibold text-soft uppercase ${big ? "lg:text-sm" : ""}`}>{kicker}</div>
+        <div className={`font-display font-bold uppercase ${z.title}`}>
           {event.posterTitle[0]}
           <br />
           {event.posterTitle[1]}
         </div>
-        <div className="text-meta text-mute">{meta}</div>
+        <div className={`text-meta text-mute ${big ? "lg:mt-1 lg:text-base" : ""}`}>{meta}</div>
       </div>
     </div>
   );
@@ -91,7 +110,7 @@ export function EventActions({ event }: { event: EventPost }) {
         href={event.signupUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex flex-1 items-center justify-center gap-1.5 bg-ink py-3 text-[15px] font-semibold text-paper"
+        className="flex flex-1 items-center justify-center gap-1.5 bg-ink py-3 text-[15px] font-semibold text-paper hover:bg-augie-navy lg:py-4 lg:text-base"
       >
         {event.signupLabel}
         <ArrowSquareOut size={16} aria-hidden />
@@ -102,7 +121,7 @@ export function EventActions({ event }: { event: EventPost }) {
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`Add ${event.title} to Google Calendar`}
-        className="flex w-32 shrink-0 items-center justify-center border-2 border-ink bg-paper py-2.5 text-[15px] font-semibold text-ink"
+        className="flex w-32 shrink-0 items-center justify-center border-2 border-ink bg-paper py-2.5 text-[15px] font-semibold text-ink hover:bg-mist lg:w-52 lg:py-3.5 lg:text-base"
       >
         + Calendar
       </a>
@@ -185,8 +204,8 @@ export function InfoRows({ rows }: { rows: { label: string; value: string; alert
   return (
     <dl>
       {rows.map((r) => (
-        <div key={r.label} className="flex py-2 text-sm">
-          <dt className="w-[100px] shrink-0 text-slate">{r.label}</dt>
+        <div key={r.label} className="flex py-2 text-sm lg:py-2.5 lg:text-base">
+          <dt className="w-[100px] shrink-0 text-slate lg:w-[130px]">{r.label}</dt>
           <dd className={`font-semibold ${r.alert ? "text-alert" : ""}`}>{r.value}</dd>
         </div>
       ))}
@@ -196,5 +215,9 @@ export function InfoRows({ rows }: { rows: { label: string; value: string; alert
 
 /** Screen body: white area with the 20px phone margin. */
 export function Body({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <main className={`flex grow flex-col px-5 pt-4 pb-6 lg:px-8 ${className}`}>{children}</main>;
+  return (
+    <main className="flex grow flex-col px-5 pt-4 pb-6 lg:px-10 lg:pt-10 lg:pb-16">
+      <div className={`${WIDE} flex grow flex-col ${className}`}>{children}</div>
+    </main>
+  );
 }

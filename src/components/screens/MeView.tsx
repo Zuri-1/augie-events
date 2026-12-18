@@ -8,7 +8,7 @@ import Link from "next/link";
 import { GearSix } from "@phosphor-icons/react/ssr";
 import { HeaderIconButton } from "@/components/ui/ScreenHeader";
 import { HeaderTabs } from "@/components/ui/Tabs";
-import { Body, EventRow, Mark } from "@/components/ui/blocks";
+import { WIDE, Body, EventRow, Mark } from "@/components/ui/blocks";
 import { ME, SAMPLE_TODAY, eventsByDate, getEvent, getOrg } from "@/lib/sample-data";
 
 const TABS = ["Saved", "Upcoming", "Following"] as const;
@@ -26,24 +26,27 @@ export function MeView() {
   return (
     <>
       {/* Header: the campus photo under an ink scrim (the only gradient allowed). */}
-      <header className="relative flex shrink-0 flex-col gap-3 overflow-hidden px-5 pt-[34px] pb-3.5 text-paper lg:px-8 lg:pt-10">
+      <header className="relative shrink-0 overflow-hidden px-5 pt-[34px] pb-3.5 text-paper lg:px-10 lg:pt-20 lg:pb-0">
         <Image src="/brand/campus.jpg" alt="" fill sizes="(min-width: 1024px) 768px, 100vw" className="object-cover object-[center_40%]" priority />
-        <div aria-hidden className="absolute inset-0 bg-linear-to-b from-ink/80 to-ink/95" />
+        <div aria-hidden className="absolute inset-0 bg-linear-to-b from-ink/80 to-ink/95 lg:from-ink/55" />
+        <div className={`${WIDE} relative flex flex-col gap-3 lg:gap-5`}>
         <div className="relative flex items-center gap-2.5">
-          <h1 className="grow font-display text-title font-bold uppercase">{ME.name}</h1>
+          <h1 className="grow font-display text-title font-bold uppercase lg:text-[56px] lg:leading-[56px]">{ME.name}</h1>
           <HeaderIconButton label="Settings">
             <GearSix size={22} aria-hidden />
           </HeaderIconButton>
         </div>
-        <p className="relative -mt-1.5 text-meta text-soft">
+        <p className="relative -mt-1.5 text-meta text-soft lg:-mt-3 lg:text-base">
           Class of {ME.classYear} · following {ME.following.length} clubs and IMs
         </p>
         <div className="relative">
           <HeaderTabs label="Your lists" tabs={TABS} active={tab} onSelect={setTab} />
         </div>
+        </div>
       </header>
 
-      <Body className="pt-2">
+      <Body className="pt-2 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-16 lg:pt-0">
+        <div className="flex flex-col">
         {tab === "Saved" && saved.map((e) => <EventRow key={e.id} event={e} />)}
         {tab === "Upcoming" && upcoming.map((e) => <EventRow key={e.id} event={e} />)}
         {tab === "Following" &&
@@ -60,8 +63,10 @@ export function MeView() {
               </div>
             </Link>
           ))}
+        </div>
 
-        <div className="-mx-5 mt-4 flex flex-col gap-1.5 bg-ink px-5 py-4 text-paper lg:mx-0">
+        <aside className="flex flex-col lg:sticky lg:top-10">
+        <div className="-mx-5 mt-4 flex flex-col gap-1.5 bg-ink px-5 py-4 text-paper lg:mx-0 lg:mt-0 lg:p-6">
           <h2 className="font-display text-xl font-bold uppercase">Run a club or IM?</h2>
           <p className="text-sm text-soft">Ask the Director for Exec access to post events.</p>
           <a href="#" className="text-sm font-semibold text-augie-gold">
@@ -91,6 +96,7 @@ export function MeView() {
             Rock Island, Illinois
           </p>
         </div>
+        </aside>
       </Body>
     </>
   );

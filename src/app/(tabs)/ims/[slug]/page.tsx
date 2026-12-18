@@ -5,7 +5,7 @@
 import { notFound } from "next/navigation";
 import { ArrowSquareOut } from "@phosphor-icons/react/ssr";
 import { BackLink } from "@/components/ui/ScreenHeader";
-import { Body, EventRow, InfoRows, SectionLabel, StatusDot } from "@/components/ui/blocks";
+import { WIDE, Body, EventRow, InfoRows, SectionLabel, StatusDot } from "@/components/ui/blocks";
 import { dayLabel } from "@/lib/dates";
 import { IMLEAGUES_URL, IMS, eventsByDate, getIm } from "@/lib/sample-data";
 
@@ -22,7 +22,8 @@ export default async function ImPage({ params }: PageProps<"/ims/[slug]">) {
 
   return (
     <>
-      <header className="flex shrink-0 flex-col gap-2.5 bg-ink px-5 pt-[18px] pb-5 text-paper lg:px-8 lg:pt-8">
+      <header className="shrink-0 bg-ink px-5 pt-[18px] pb-5 text-paper lg:px-10 lg:pt-10 lg:pb-10">
+        <div className={`${WIDE} flex flex-col gap-2.5 lg:gap-3`}>
         <BackLink href="/explore" />
         <div className="flex items-center gap-3">
           <StatusDot status={im.status} onInk />
@@ -30,12 +31,12 @@ export default async function ImPage({ params }: PageProps<"/ims/[slug]">) {
             <span className="text-meta font-semibold text-augie-gold">Sign-ups close {dayLabel(im.signupBy)}</span>
           )}
         </div>
-        <h1 className="font-display text-[38px] leading-10 font-bold uppercase">{im.name}</h1>
+        <h1 className="font-display text-[38px] leading-10 lg:text-[64px] lg:leading-[64px] font-bold uppercase">{im.name}</h1>
         <a
           href={IMLEAGUES_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className={`mt-1.5 flex items-center justify-center gap-1.5 py-3 text-[15px] font-semibold ${
+          className={`mt-1.5 flex items-center justify-center gap-1.5 py-3 lg:max-w-md lg:py-4 text-[15px] font-semibold ${
             canJoin ? "bg-augie-gold text-ink" : "border-2 border-paper text-paper"
           }`}
         >
@@ -48,9 +49,11 @@ export default async function ImPage({ params }: PageProps<"/ims/[slug]">) {
             Join as a free agent
           </a>
         )}
+        </div>
       </header>
 
-      <Body className="gap-0.5 pt-3.5">
+      <Body className="gap-0.5 pt-3.5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-16">
+        <div className="flex flex-col gap-0.5">
         <SectionLabel>Details</SectionLabel>
         <InfoRows
           rows={[
@@ -69,9 +72,11 @@ export default async function ImPage({ params }: PageProps<"/ims/[slug]">) {
           </>
         )}
 
+        </div>
+        <div className="flex flex-col gap-0.5 lg:bg-mist lg:p-6">
         {im.standings.length > 0 && (
           <>
-            <div className="mt-3 flex items-baseline justify-between">
+            <div className="mt-3 flex items-baseline justify-between lg:mt-0">
               <SectionLabel>{im.status === "live" ? "Standings" : "Last season"}</SectionLabel>
               <a href={IMLEAGUES_URL} target="_blank" rel="noopener noreferrer" className="text-meta font-semibold text-augie-navy">
                 Stats on IMLeagues
@@ -94,6 +99,7 @@ export default async function ImPage({ params }: PageProps<"/ims/[slug]">) {
             </ol>
           </>
         )}
+        </div>
       </Body>
     </>
   );

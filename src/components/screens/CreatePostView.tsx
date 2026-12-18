@@ -54,7 +54,19 @@ export function CreatePostView() {
   return (
     <>
       <ScreenHeader title="New post" backHref="/" sub="Posting as Rec Sports · IM Staff" />
-      <Body className="gap-3">
+      <Body className="gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-12">
+        {/* Laptop: the poster preview is always visible on the right. */}
+        <div className="hidden lg:sticky lg:top-10 lg:order-2 lg:flex lg:flex-col lg:gap-3">
+          <h2 className="font-display text-sm font-semibold text-slate uppercase">Preview</h2>
+          <PosterBlock
+            size="hero"
+            event={{ start: `${date}T${time}`, posterTitle }}
+            kicker="IM · Rec Sports"
+            meta={`${timeLabel(`${date}T${time}`)} · ${location}`}
+          />
+          <p className="text-meta text-slate">This is how it shows up at the top of the feed.</p>
+        </div>
+        <div className="flex flex-col gap-3 lg:order-1 lg:gap-4">
         {preview ? (
           <PosterBlock
             event={{ start: `${date}T${time}`, posterTitle }}
@@ -88,25 +100,28 @@ export function CreatePostView() {
             Looks good. Posting goes live once sign-in and the database are set up.
           </p>
         )}
+        </div>
       </Body>
 
       {/* One primary action, full width at the bottom (DESIGN.md §5). */}
-      <div className="sticky bottom-0 flex shrink-0 gap-2.5 bg-paper px-5 pt-3.5 pb-[calc(26px+env(safe-area-inset-bottom))] lg:px-8">
+      <div className="sticky bottom-0 shrink-0 bg-paper px-5 pt-3.5 pb-[calc(26px+env(safe-area-inset-bottom))] lg:px-10">
+        <div className="mx-auto flex w-full max-w-[1200px] gap-2.5 lg:pb-4">
         <button
           type="button"
           aria-pressed={preview}
           onClick={() => setPreview(!preview)}
-          className="w-[110px] shrink-0 py-3 font-semibold text-ink"
+          className="w-[110px] shrink-0 py-3 font-semibold text-ink lg:hidden"
         >
           {preview ? "Edit" : "Preview"}
         </button>
         <button
           type="button"
           onClick={() => setPublished(true)}
-          className="flex flex-1 items-center justify-center bg-ink py-3 text-[15px] font-semibold text-paper"
+          className="flex flex-1 items-center justify-center bg-ink py-3 text-[15px] font-semibold text-paper hover:bg-augie-navy lg:max-w-[calc(50%-24px)] lg:py-4 lg:text-base"
         >
           Publish
         </button>
+        </div>
       </div>
     </>
   );
