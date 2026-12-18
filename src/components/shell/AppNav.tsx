@@ -78,25 +78,37 @@ export function CurrentSidebarLinks() {
 /* ---------- Phone bottom tab bar links ---------- */
 
 export function TabBarLinks({ pathname }: { pathname: string | null }) {
+  const items = NAV_ITEMS.filter((item) => item.onPhone);
+  const activeIndex = items.findIndex(({ href }) => isActive(href, pathname));
   return (
-    <ul className="grid grid-cols-4">
-      {NAV_ITEMS.filter((item) => item.onPhone).map(({ href, label }) => {
-        const active = isActive(href, pathname);
-        return (
-          <li key={href}>
-            <Link
-              href={href}
-              aria-current={active ? "page" : undefined}
-              className={`flex h-14 items-center justify-center border-t-4 font-display text-[15px] font-bold uppercase ${
-                active ? "border-augie-gold text-paper" : "border-transparent text-soft"
-              }`}
-            >
-              {label}
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
+    <div className="relative">
+      {/* Tap glide: one gold bar that slides to the tab you're on. */}
+      {activeIndex >= 0 && (
+        <span
+          aria-hidden
+          className="absolute top-0 left-0 h-1 w-1/4 bg-augie-gold transition-transform duration-300 ease-[cubic-bezier(0.2,0.9,0.3,1)]"
+          style={{ transform: `translateX(${activeIndex * 100}%)` }}
+        />
+      )}
+      <ul className="grid grid-cols-4">
+        {items.map(({ href, label }, i) => {
+          const active = i === activeIndex;
+          return (
+            <li key={href}>
+              <Link
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={`flex h-14 items-center justify-center pt-1 font-display text-[15px] font-bold uppercase transition-colors ${
+                  active ? "text-paper" : "text-soft"
+                }`}
+              >
+                {label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 
