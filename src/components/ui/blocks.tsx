@@ -217,7 +217,7 @@ export function InfoRows({ rows }: { rows: { label: string; value: string; alert
 export function Body({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
     <main className="flex grow flex-col px-5 pt-4 pb-6 lg:px-10 lg:pt-10 lg:pb-16">
-      <div className={`${WIDE} flex grow flex-col ${className}`}>{children}</div>
+      <div className={`${WIDE} handoff flex grow flex-col ${className}`}>{children}</div>
     </main>
   );
 }

@@ -94,6 +94,19 @@
     transform: scale(1.06, 0.86);
     transition-duration: 70ms;
   }
+
+  /* Skeleton handoff: when a page replaces its loading skeleton, the new
+     content rises in slightly instead of popping. */
+  .handoff {
+    animation: handoff 260ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  }
+}
+
+@keyframes handoff {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
