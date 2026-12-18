@@ -129,7 +129,7 @@ export function CalendarView() {
           return (
             <section key={d} className="mt-2.5 first:mt-0">
               <SectionLabel>
-                {d === SAMPLE_TODAY ? "Today · " : ""}
+                {d === SAMPLE_TODAY && <span className="mr-2 text-ink">Today</span>}
                 {dayLabel(d)}
               </SectionLabel>
               {list.length === 0 && <p className="py-2.5 text-meta text-slate">Nothing posted</p>}
@@ -139,7 +139,7 @@ export function CalendarView() {
                   <Link href={`/events/${e.id}`} className="grow text-ink">
                     <div className="font-display text-lg font-bold">{e.title}</div>
                     <div className="text-meta text-slate">
-                      {e.location} · {getOrg(e.orgSlug)?.type === "im" ? "IM" : getOrg(e.orgSlug)?.name}
+                      {e.location}, {getOrg(e.orgSlug)?.type === "im" ? "IM" : getOrg(e.orgSlug)?.name}
                     </div>
                   </Link>
                   {added.includes(e.id) ? (

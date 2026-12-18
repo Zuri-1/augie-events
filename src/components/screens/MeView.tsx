@@ -37,7 +37,7 @@ export function MeView() {
           </HeaderIconButton>
         </div>
         <p className="relative -mt-1.5 text-meta text-soft lg:-mt-3 lg:text-base">
-          Class of {ME.classYear} · following {ME.following.length} clubs and IMs
+          Class of {ME.classYear}, following {ME.following.length} clubs and IMs
         </p>
         <div className="relative">
           <HeaderTabs label="Your lists" tabs={TABS} active={tab} onSelect={setTab} />
@@ -83,8 +83,8 @@ export function MeView() {
           <Link href="/admin" className="py-1.5 font-semibold text-augie-navy">
             Admin, as the Director
           </Link>
-          <Link href="/welcome" className="py-1.5 font-semibold text-augie-navy">
-            Welcome screen
+          <Link href="/" className="py-1.5 font-semibold text-augie-navy">
+            Log out
           </Link>
         </div>
 

@@ -66,8 +66,8 @@ export function ExploreView() {
                   size="md"
                   event={{ start: featured.signupBy!, posterTitle: splitTitle(featured.name) }}
                   tag={`Sign-ups close ${weekdayShort(featured.signupBy!)}`}
-                  kicker="IM · Featured"
-                  meta={`Starts ${featured.season.split(" - ")[0]} · teams of ${featured.teams.replace(" players", "").replace(" to ", "-")}`}
+                  kicker="Featured IM"
+                  meta={`Starts ${featured.season.split(" - ")[0]}, teams of ${featured.teams.replace(" players", "").replace(" to ", "-")}`}
                 />
               </Link>
             )}
@@ -104,7 +104,7 @@ export function ExploreView() {
                 <div className="grow">
                   <div className="font-display text-[19px] font-bold">{c.name}</div>
                   <div className="text-meta text-slate">
-                    {c.category} · {c.members} members
+                    {c.category}, {c.members} members
                   </div>
                 </div>
               </Link>

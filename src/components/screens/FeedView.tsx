@@ -90,7 +90,7 @@ export function FeedView() {
                     event={featured}
                     tag={featured.signupBy ? `Sign-ups close ${weekdayShort(featured.signupBy)}` : undefined}
                     kicker={categoryLabel(featured)}
-                    meta={`${timeLabel(featured.start)} · ${featured.location}${featured.teams ? ` · teams of ${featured.teams.split(" ")[0]}` : ""}`}
+                    meta={`${timeLabel(featured.start)}, ${featured.location}${featured.teams ? `, teams of ${featured.teams.split(" ")[0]}` : ""}`}
                   />
                 </Link>
                 <EventActions event={featured} />

@@ -123,7 +123,7 @@ export const IMS: Im[] = [
     name: "3v3 Basketball",
     mark: "3v3",
     status: "open",
-    statusNote: "Winter · sign up by Fri, Jan 15",
+    statusNote: "Sign up by Fri, Jan 15",
     signupBy: "2027-01-15T23:59",
     season: "Jan 18 - Feb 26",
     games: "Mon and Wed nights, Rec Center",
@@ -156,7 +156,7 @@ export const IMS: Im[] = [
     name: "Bowling Night",
     mark: "BWL",
     status: "open",
-    statusNote: "One night · sign up by Tue, Jan 19",
+    statusNote: "Sign up by Tue, Jan 19",
     signupBy: "2027-01-19T23:59",
     season: "Thu, Jan 21",
     games: "One night, off-campus lanes",
@@ -314,7 +314,7 @@ export const EVENTS: EventPost[] = [
 
 /** Latest final score, shown as the ink score module on the feed. */
 export const LATEST_SCORE = {
-  label: "Final · Volleyball",
+  label: "Volleyball final",
   home: { team: "Spike Lee", score: 25 },
   away: { team: "Net Gains", score: 21 },
 };
@@ -349,10 +349,10 @@ export const getEvent = (id: string) => EVENTS.find((e) => e.id === id);
 /** Events sorted soonest first. */
 export const eventsByDate = () => [...EVENTS].sort((a, b) => a.start.localeCompare(b.start));
 
-/** "IM · Rec Sports" or "Club · Climbing Club" */
+/** "Intramurals" for IM posts, or the club's name, e.g. "Climbing Club" */
 export function categoryLabel(e: EventPost) {
   const org = getOrg(e.orgSlug);
-  return org?.type === "im" ? `IM · ${org.name}` : `Club · ${org?.name ?? ""}`;
+  return org?.type === "im" ? "Intramurals" : (org?.name ?? "");
 }
 
 export const isIm = (e: EventPost) => getOrg(e.orgSlug)?.type === "im";

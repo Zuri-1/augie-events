@@ -1,13 +1,13 @@
-// WELCOME (/welcome)
+// SIGN IN (/), the first screen
 // Why it exists: the first thing a student sees. It says what the app is in
 // one line, shows it's Augustana's (campus photo, seal, Viking), and has one
 // button: sign in with an Augustana email.
-// Sign-in isn't built yet, so the button just opens the feed.
+// Real Google sign-in isn't built yet, so Log in just opens the feed.
 import Image from "next/image";
 import Link from "next/link";
 import { Logo } from "@/components/shell/Logo";
 
-export default function WelcomePage() {
+export default function SignInPage() {
   return (
     <div className="relative flex min-h-dvh flex-1 flex-col overflow-hidden bg-ink text-paper lg:flex-row">
       {/* Phone: photo behind everything. Laptop: photo fills the left side. */}
@@ -37,10 +37,10 @@ export default function WelcomePage() {
         </p>
 
         <Link
-          href="/"
+          href="/feed"
           className="mt-[26px] flex items-center justify-center bg-augie-gold py-[15px] text-base font-semibold text-ink"
         >
-          Sign in with your Augustana email
+          Log in
         </Link>
         <p className="mt-3.5 text-center text-meta text-soft">Students read and follow. Execs and IM Staff post.</p>
       </main>

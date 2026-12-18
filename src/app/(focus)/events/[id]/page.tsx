@@ -22,7 +22,7 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
 
   const rows = [
     { label: "When", value: whenLabel(event.start, event.end) },
-    { label: "Where", value: event.location + (event.locationNote ? ` · ${event.locationNote}` : "") },
+    { label: "Where", value: event.location + (event.locationNote ? `, ${event.locationNote}` : "") },
     ...(event.teams ? [{ label: "Teams", value: event.teams }] : []),
     ...(event.signupBy ? [{ label: "Sign up by", value: dayLabel(event.signupBy), alert: true }] : []),
   ];
@@ -31,9 +31,9 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
     <>
       <ScreenHeader
         title={event.title}
-        backHref="/"
+        backHref="/feed"
         action={<ShareButton title={event.title} />}
-        sub={`Posted by ${org?.name} · ${org?.type === "im" ? "IM Staff" : "Exec"}`}
+        sub={`Posted by ${org?.name} (${org?.type === "im" ? "IM Staff" : "Exec"})`}
       />
       <Body className="gap-3 lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start lg:gap-12">
         <div className="lg:sticky lg:top-10">
@@ -52,7 +52,7 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
 
         {event.questions && (
           <section className="mt-1.5 flex flex-col gap-3">
-            <SectionLabel>Questions · {event.questions.filter((q) => !q.staff).length}</SectionLabel>
+            <SectionLabel>Questions ({event.questions.filter((q) => !q.staff).length})</SectionLabel>
             {event.questions.map((q, i) => (
               <p
                 key={i}

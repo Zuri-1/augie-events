@@ -24,10 +24,10 @@ export default async function ClubPage({ params }: PageProps<"/clubs/[slug]">) {
       <header className="shrink-0 bg-ink px-5 pt-[18px] pb-5 text-paper lg:px-10 lg:pt-10 lg:pb-10">
         <div className={`${WIDE} flex flex-col gap-2.5 lg:gap-3`}>
         <BackLink href="/explore" />
-        <div className="font-display text-meta font-semibold text-augie-gold uppercase">Club · {club.category}</div>
+        <div className="font-display text-meta font-semibold text-augie-gold uppercase">{club.category} club</div>
         <h1 className="font-display text-[36px] leading-[38px] lg:text-[64px] lg:leading-[64px] font-bold uppercase">{club.name}</h1>
         <p className="text-meta text-soft">
-          {club.members} members · {club.meets}
+          {club.members} members, {club.meets}
         </p>
         <div className="mt-1.5 flex gap-2.5 lg:max-w-md">
           <FollowButton initial={ME.following.includes(club.slug)} />

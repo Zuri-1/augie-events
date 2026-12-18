@@ -53,7 +53,7 @@ export function CreatePostView() {
 
   return (
     <>
-      <ScreenHeader title="New post" backHref="/" sub="Posting as Rec Sports · IM Staff" />
+      <ScreenHeader title="New post" backHref="/feed" sub="Posting as Rec Sports (IM Staff)" />
       <Body className="gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-12">
         {/* Laptop: the poster preview is always visible on the right. */}
         <div className="hidden lg:sticky lg:top-10 lg:order-2 lg:flex lg:flex-col lg:gap-3">
@@ -61,8 +61,8 @@ export function CreatePostView() {
           <PosterBlock
             size="hero"
             event={{ start: `${date}T${time}`, posterTitle }}
-            kicker="IM · Rec Sports"
-            meta={`${timeLabel(`${date}T${time}`)} · ${location}`}
+            kicker="Intramurals"
+            meta={`${timeLabel(`${date}T${time}`)}, ${location}`}
           />
           <p className="text-meta text-slate">This is how it shows up at the top of the feed.</p>
         </div>
@@ -70,8 +70,8 @@ export function CreatePostView() {
         {preview ? (
           <PosterBlock
             event={{ start: `${date}T${time}`, posterTitle }}
-            kicker="IM · Rec Sports"
-            meta={`${timeLabel(`${date}T${time}`)} · ${location}`}
+            kicker="Intramurals"
+            meta={`${timeLabel(`${date}T${time}`)}, ${location}`}
           />
         ) : (
           <button

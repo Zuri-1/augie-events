@@ -35,7 +35,7 @@ export function PosterBlock({
 }: {
   event: Pick<EventPost, "start" | "posterTitle">;
   tag?: string; // gold tag top-left, e.g. "Sign-ups close Tue"
-  kicker: string; // small label above the title, e.g. "IM · Rec Sports"
+  kicker: string; // small label above the title, e.g. "Intramurals"
   meta: string; // line under the title
   size?: keyof typeof POSTER_SIZES;
 }) {
@@ -94,7 +94,7 @@ export function EventRow({ event, kicker }: { event: EventPost; kicker?: string 
         </div>
         <div className="font-display text-[21px] leading-6 font-bold">{event.title}</div>
         <div className="text-meta text-slate">
-          {timeLabel(event.start)} · {event.location}
+          {timeLabel(event.start)}, {event.location}
         </div>
       </div>
     </Link>

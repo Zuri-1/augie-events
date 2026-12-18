@@ -37,7 +37,7 @@ export function AdminView() {
 
         {tab === "People" && (
           <>
-            <SectionLabel className="mt-3">Who can post · {people.length}</SectionLabel>
+            <SectionLabel className="mt-3">Who can post ({people.length})</SectionLabel>
             {people.map((p) => (
               <div key={p.name} className="flex items-center gap-3 py-2.5">
                 <div className="flex size-10 shrink-0 items-center justify-center bg-ink font-display font-bold text-augie-gold">
@@ -76,13 +76,13 @@ export function AdminView() {
 
         {tab === "Reports" && (
           <>
-            <SectionLabel className="mt-1">Open reports · {reports.length}</SectionLabel>
+            <SectionLabel className="mt-1">Open reports ({reports.length})</SectionLabel>
             {reports.length === 0 && <p className="py-3 text-slate">All clear.</p>}
             {reports.map((r) => (
               <div key={r.id} className="flex flex-col gap-1 py-3">
                 <div className="font-display text-event font-bold">{r.post}</div>
                 <div className="text-sm text-slate">
-                  {r.reason} · from {r.from.toLowerCase()}
+                  {r.reason}, from {r.from.toLowerCase()}
                 </div>
                 <div className="mt-1 flex gap-5 text-sm font-semibold">
                   <button type="button" onClick={() => setReports([])} className="py-1 text-alert">

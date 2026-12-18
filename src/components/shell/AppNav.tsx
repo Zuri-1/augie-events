@@ -26,7 +26,7 @@ type NavItem = {
 };
 
 const NAV_ITEMS: NavItem[] = [
-  { href: "/", label: "Feed", icon: House, onPhone: true },
+  { href: "/feed", label: "Feed", icon: House, onPhone: true },
   { href: "/explore", label: "Explore", icon: Compass, onPhone: true },
   { href: "/calendar", label: "Calendar", icon: CalendarBlank, onPhone: true },
   { href: "/alerts", label: "Alerts", icon: Bell, onPhone: false },
@@ -38,7 +38,7 @@ const NAV_ITEMS: NavItem[] = [
 // Which tab a page belongs to, e.g. a club page lives under Explore.
 function isActive(href: string, pathname: string | null) {
   if (!pathname) return false;
-  if (href === "/") return pathname === "/" || pathname.startsWith("/events");
+  if (href === "/feed") return pathname.startsWith("/feed") || pathname.startsWith("/events");
   if (href === "/explore")
     return pathname.startsWith("/explore") || pathname.startsWith("/clubs") || pathname.startsWith("/ims");
   return pathname.startsWith(href);

@@ -40,7 +40,7 @@ export function dayLabel(iso: string) {
 /** "Thu" */
 export const weekdayShort = (iso: string) => title(DAYS[parts(iso).weekday]);
 
-/** "Thu, Jan 21 · 8-10 PM" */
+/** "Thu, Jan 21, 8-10 PM" */
 export function whenLabel(start: string, end: string) {
   const s = parts(start);
   const e = parts(end);
@@ -48,7 +48,7 @@ export function whenLabel(start: string, end: string) {
   const startT = timeLabel(start, true);
   const endT = timeLabel(end, true);
   const range = sameHalf ? `${startT.replace(/ (AM|PM)$/, "")}-${endT}` : `${startT}-${endT}`;
-  return `${dayLabel(start)} · ${range}`;
+  return `${dayLabel(start)}, ${range}`;
 }
 
 /** Just the date part, "2027-01-21" */
