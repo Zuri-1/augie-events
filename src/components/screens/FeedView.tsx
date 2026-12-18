@@ -6,9 +6,9 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { MagnifyingGlass } from "@phosphor-icons/react/ssr";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { HeaderTabs } from "@/components/ui/Tabs";
+import { SearchExpand } from "@/components/ui/SearchExpand";
 import { Body, EventActions, EventRow, PosterBlock, ScoreModule, SectionLabel } from "@/components/ui/blocks";
 import { relativeDay, timeLabel, weekdayShort, daysBetween } from "@/lib/dates";
 import {
@@ -18,6 +18,7 @@ import {
   categoryLabel,
   eventsByDate,
   getIm,
+  getOrg,
   isIm,
   type EventPost,
 } from "@/lib/sample-data";
@@ -39,6 +40,11 @@ function nextDeadline() {
     .sort((a, b) => a.signupBy!.localeCompare(b.signupBy!))[0];
 }
 
+function matchesSearch(q: string, e: EventPost) {
+  const text = `${e.title} ${e.location} ${getOrg(e.orgSlug)?.name ?? ""}`.toLowerCase();
+  return text.includes(q.trim().toLowerCase());
+}
+
 function deadlineText(e: EventPost) {
   const name = getIm(e.imSlug ?? "")?.name ?? e.title;
   return `${name} sign-ups close ${relativeDay(SAMPLE_TODAY, e.signupBy!)}, ${timeLabel(e.signupBy!)}`;
@@ -46,9 +52,14 @@ function deadlineText(e: EventPost) {
 
 export function FeedView() {
   const [tab, setTab] = useState<Tab>("All");
+  const [q, setQ] = useState("");
+  const searching = q.trim().length > 0;
 
-  const upcoming = eventsByDate().filter((e) => e.start.slice(0, 10) >= SAMPLE_TODAY && matches(tab, e));
-  const featured = upcoming.find((e) => e.featured) ?? upcoming[0];
+  const upcoming = eventsByDate().filter(
+    (e) => e.start.slice(0, 10) >= SAMPLE_TODAY && matches(tab, e) && (!searching || matchesSearch(q, e)),
+  );
+  // While searching, skip the big poster and just list what matches.
+  const featured = searching ? undefined : (upcoming.find((e) => e.featured) ?? upcoming[0]);
   const rest = upcoming.filter((e) => e !== featured);
   const deadline = nextDeadline();
   const showScore = tab === "All" || tab === "IMs" || tab === "Following";
@@ -58,11 +69,7 @@ export function FeedView() {
     <>
       <ScreenHeader
         title="Augie Events"
-        action={
-          <Link href="/explore" aria-label="Search" className="flex size-11 items-center justify-center text-paper">
-            <MagnifyingGlass size={22} aria-hidden />
-          </Link>
-        }
+        action={<SearchExpand value={q} onChange={setQ} placeholder="Search events, clubs, places" />}
       >
         <HeaderTabs label="Filter the feed" tabs={TABS} active={tab} onSelect={setTab} />
       </ScreenHeader>
@@ -95,6 +102,12 @@ export function FeedView() {
                 </Link>
                 <EventActions event={featured} />
               </div>
+            ) : searching ? (
+              <p className="text-meta text-slate" role="status">
+                {upcoming.length === 0
+                  ? `No events match "${q}"`
+                  : `${upcoming.length} ${upcoming.length === 1 ? "event matches" : "events match"} "${q}"`}
+              </p>
             ) : (
               <p className="py-10 text-center text-slate">Nothing here yet. Follow a club or IM from Explore.</p>
             )}
@@ -106,7 +119,7 @@ export function FeedView() {
             )}
 
             <section className="flex flex-col">
-              <SectionLabel className="hidden lg:mb-2 lg:block lg:text-base">Coming up</SectionLabel>
+              {!searching && <SectionLabel className="hidden lg:mb-2 lg:block lg:text-base">Coming up</SectionLabel>}
               <div className="flex flex-col lg:grid lg:grid-cols-2 lg:gap-x-10 lg:gap-y-2">
                 {rest.map((e) => (
                   <EventRow key={e.id} event={e} />

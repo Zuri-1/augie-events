@@ -23,7 +23,7 @@ export function ScreenHeader({
   return (
     <header className="shrink-0 bg-ink px-5 pt-[18px] pb-3.5 text-paper lg:px-10 lg:pt-12 lg:pb-0">
       <div className={`${WIDE} flex flex-col gap-3 lg:gap-5`}>
-      <div className="flex items-center gap-2.5">
+      <div className="relative flex items-center gap-2.5">
         {backHref ? (
           <BackLink href={backHref} />
         ) : (
