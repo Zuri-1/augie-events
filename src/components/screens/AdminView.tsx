@@ -6,6 +6,7 @@
 import { useState } from "react";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { HeaderTabs } from "@/components/ui/Tabs";
+import { HoldToConfirm, SlideAway } from "@/components/ui/HoldToConfirm";
 import { Body, SectionLabel } from "@/components/ui/blocks";
 import { POSTERS, REPORTS } from "@/lib/sample-data";
 
@@ -17,6 +18,7 @@ export function AdminView() {
   const [people, setPeople] = useState(POSTERS);
   const [reports, setReports] = useState(REPORTS);
   const [note, setNote] = useState("");
+  const [leaving, setLeaving] = useState<string[]>([]); // rows sliding away
 
   return (
     <>
@@ -39,7 +41,12 @@ export function AdminView() {
           <>
             <SectionLabel className="mt-3">Who can post ({people.length})</SectionLabel>
             {people.map((p) => (
-              <div key={p.name} className="flex items-center gap-3 py-2.5">
+              <SlideAway
+                key={p.name}
+                leaving={leaving.includes(p.name)}
+                onGone={() => setPeople((list) => list.filter((x) => x !== p))}
+              >
+              <div className="flex items-center gap-3 py-2.5">
                 <div className="flex size-10 shrink-0 items-center justify-center bg-ink font-display font-bold text-augie-gold">
                   {p.initials}
                 </div>
@@ -49,16 +56,16 @@ export function AdminView() {
                 </div>
                 <div className="text-right">
                   <div className="font-display text-label font-bold text-augie-navy uppercase">{p.role}</div>
-                  <button
-                    type="button"
-                    onClick={() => setPeople(people.filter((x) => x !== p))}
-                    className="text-meta font-semibold text-alert"
-                  >
-                    Remove
-                  </button>
+                  <HoldToConfirm
+                    label="Remove"
+                    className="-mr-2 text-meta"
+                    onConfirm={() => setLeaving((l) => [...l, p.name])}
+                  />
                 </div>
               </div>
+              </SlideAway>
             ))}
+            <p className="text-meta text-slate">Press and hold Remove to take someone off.</p>
             <button
               type="button"
               onClick={() => setNote("Adding people comes with sign-in. For now this is a preview.")}
@@ -79,20 +86,32 @@ export function AdminView() {
             <SectionLabel className="mt-1">Open reports ({reports.length})</SectionLabel>
             {reports.length === 0 && <p className="py-3 text-slate">All clear.</p>}
             {reports.map((r) => (
-              <div key={r.id} className="flex flex-col gap-1 py-3">
+              <SlideAway
+                key={r.id}
+                leaving={leaving.includes(r.id)}
+                onGone={() => setReports((list) => list.filter((x) => x !== r))}
+              >
+              <div className="flex flex-col gap-1 py-3">
                 <div className="font-display text-event font-bold">{r.post}</div>
                 <div className="text-sm text-slate">
                   {r.reason}, from {r.from.toLowerCase()}
                 </div>
-                <div className="mt-1 flex gap-5 text-sm font-semibold">
-                  <button type="button" onClick={() => setReports([])} className="py-1 text-alert">
-                    Remove post
-                  </button>
-                  <button type="button" onClick={() => setReports([])} className="py-1 text-augie-navy">
+                <div className="mt-1 flex items-center gap-5 text-sm font-semibold">
+                  <HoldToConfirm
+                    label="Remove post"
+                    className="-ml-2"
+                    onConfirm={() => setLeaving((l) => [...l, r.id])}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setLeaving((l) => [...l, r.id])}
+                    className="py-1 text-augie-navy"
+                  >
                     Dismiss
                   </button>
                 </div>
               </div>
+              </SlideAway>
             ))}
           </>
         )}
