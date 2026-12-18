@@ -20,7 +20,7 @@ Final look (Dec 18): **option D**, the Scoreboard + Poster mix. Dark ink bands w
 |---|---|---|
 | `paper` | #FFFFFF | Main background |
 | `mist` | #F1F3F6 | Background shift to group content (instead of cards), input fields, alert strip |
-| `ink` | #14171C | Header band, bottom tab bar, poster blocks, score modules, primary buttons, body text |
+| `ink` | #002F6C | Augustana blue (PMS 288). Header band, bottom tab bar, poster blocks, primary buttons, body text |
 | `slate` | #4A5260 | Secondary text, meta info |
 | `soft` | #A9B0BC | Inactive tabs and secondary text on ink |
 | `augie-gold` | #FFDD00 | Big dates on posters, scores, deadline tags, active tab bar and underline, Follow / IMLeagues buttons on ink, selected calendar day |

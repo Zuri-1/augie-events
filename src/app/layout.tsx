@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 // "cover" lets the phone tab bar sit above the iPhone home indicator correctly.
 export const viewport: Viewport = {
   viewportFit: "cover",
-  themeColor: "#14171c",
+  themeColor: "#002f6c",
 };
 
 // The app frame (sidebar / tab bar) lives in the (tabs) and (focus) layouts,

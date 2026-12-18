@@ -13,7 +13,7 @@
   --color-*: initial;
   --color-paper: #ffffff; /* main background */
   --color-mist: #f1f3f6; /* groups content, input fields, alert strip */
-  --color-ink: #14171c; /* header band, tab bar, posters, score modules, buttons, body text */
+  --color-ink: #002f6c; /* Augustana blue (PMS 288): header band, tab bar, posters, buttons, body text */
   --color-slate: #4a5260; /* secondary text on white */
   --color-soft: #a9b0bc; /* inactive tabs and secondary text on ink */
   --color-mute: #c9ced6; /* meta text inside ink posters */
