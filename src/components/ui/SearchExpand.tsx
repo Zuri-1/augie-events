@@ -5,7 +5,7 @@
 // Escape or the X closes it and clears the search.
 // The header row it sits in must be `relative` (ScreenHeader's is).
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MagnifyingGlass, X } from "@phosphor-icons/react/ssr";
 
 export function SearchExpand({
@@ -20,6 +20,11 @@ export function SearchExpand({
   const [open, setOpen] = useState(false);
   const input = useRef<HTMLInputElement>(null);
 
+  // Put the cursor in the field once it's open.
+  useEffect(() => {
+    if (open) input.current?.focus();
+  }, [open]);
+
   const close = () => {
     setOpen(false);
     onChange("");
@@ -31,20 +36,17 @@ export function SearchExpand({
         type="button"
         aria-label="Search"
         aria-expanded={open}
-        onClick={() => {
-          setOpen(true);
-          input.current?.focus();
-        }}
+        onClick={() => setOpen(true)}
         className="flex size-11 shrink-0 items-center justify-center text-paper"
       >
         <MagnifyingGlass size={22} aria-hidden />
       </button>
 
-      {/* The field. Clipped down to the icon when closed, wiped open when not. */}
+      {/* The field. Hidden at the icon's edge when closed, wiped open from there. */}
       <div
         className="absolute inset-y-0 right-0 left-0 z-10 flex items-center gap-2 bg-ink transition-[clip-path] duration-300 ease-[cubic-bezier(0.2,0.9,0.3,1)]"
-        style={{ clipPath: open ? "inset(0 0 0 0)" : "inset(0 0 0 calc(100% - 44px))" }}
-        aria-hidden={!open}
+        style={{ clipPath: open ? "inset(0 0 0 0)" : "inset(0 0 0 100%)" }}
+        inert={!open}
       >
         <div className="flex h-11 grow items-center gap-2.5 bg-paper/10 px-3 lg:h-14">
           <MagnifyingGlass size={20} aria-hidden className="shrink-0 text-soft" />
