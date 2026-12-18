@@ -1,34 +1,18 @@
-// LOGO SLOT — the official Augie Vikings logo.
-// Drop the file at /public/logo.png and it shows up automatically.
-// Until then, a plain gray placeholder labeled "LOGO" is shown.
-// DESIGN.md §6: never redraw, retype or recolor the logo.
+// The official Augie Vikings logo (public/logo.png).
+// DESIGN.md §6: never redraw, retype or recolor it. The file is 1280 × 1525,
+// so height = width × 1.19.
 
-import { existsSync } from "node:fs";
-import path from "node:path";
 import Image from "next/image";
 
-const hasLogo = existsSync(path.join(process.cwd(), "public", "logo.png"));
-
-export function Logo({ size = 40 }: { size?: number }) {
-  if (hasLogo) {
-    return (
-      <Image
-        src="/logo.png"
-        alt="Augie Vikings logo"
-        width={size}
-        height={size}
-        className="object-contain"
-        priority
-      />
-    );
-  }
+export function Logo({ width = 36, priority = false }: { width?: number; priority?: boolean }) {
   return (
-    <div
-      aria-hidden
-      style={{ width: size, height: size }}
-      className="flex items-center justify-center bg-slate/20 text-[10px] font-semibold text-slate"
-    >
-      LOGO
-    </div>
+    <Image
+      src="/logo.png"
+      alt="Augie Vikings logo"
+      width={width}
+      height={Math.round(width * 1.19)}
+      className="shrink-0 object-contain"
+      priority={priority}
+    />
   );
 }

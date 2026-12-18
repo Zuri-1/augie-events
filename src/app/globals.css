@@ -1,9 +1,10 @@
 @import "tailwindcss";
 
 /*
-  Theme settings from DESIGN.md. Tailwind v4 keeps theme settings here in CSS
-  (there is no tailwind.config file). Each token becomes class names, e.g.
-  --color-ink → bg-ink / text-ink, --text-title → text-title.
+  Theme settings from DESIGN.md (option D: Scoreboard + Poster).
+  Tailwind v4 keeps theme settings here in CSS (there is no tailwind.config file).
+  Each token becomes class names, e.g. --color-ink → bg-ink / text-ink,
+  --text-title → text-title.
 */
 @theme {
   /* ---- Colors (DESIGN.md §3) ----
@@ -11,38 +12,45 @@
      so components can only use these tokens, never raw colors. */
   --color-*: initial;
   --color-paper: #ffffff; /* main background */
-  --color-mist: #f1f3f6; /* background band that groups content */
-  --color-ink: #14171c; /* headlines, primary buttons, body text */
-  --color-slate: #4a5260; /* secondary text, meta */
-  --color-hairline: #e2e5ea; /* ONLY input fields and table rows */
-  --color-augie-navy: #002f6c; /* active tab, links, selected, role tags */
-  --color-augie-gold: #ffdd00; /* max one gold element per screen */
+  --color-mist: #f1f3f6; /* groups content, input fields, alert strip */
+  --color-ink: #14171c; /* header band, tab bar, posters, score modules, buttons, body text */
+  --color-slate: #4a5260; /* secondary text on white */
+  --color-soft: #a9b0bc; /* inactive tabs and secondary text on ink */
+  --color-mute: #c9ced6; /* meta text inside ink posters */
+  --color-augie-gold: #ffdd00; /* big dates, scores, deadline tags, active tab. Lives on ink. */
+  --color-augie-navy: #002f6c; /* category labels and links on white, role tags */
   --color-status-open: #115740;
+  --color-status-open-on-ink: #5fd3a0; /* "Open" when it sits on an ink band */
   --color-status-live: #0067b9;
   --color-status-done: #63513d;
-  --color-alert: #9e2a2b; /* deadlines today, destructive actions */
+  --color-alert: #9e2a2b; /* deadlines, reports, destructive actions */
+  --color-alert-tint: #fbeaea; /* background behind an alert message */
 
-  /* ---- Fonts (DESIGN.md §4) ---- font-sans = Barlow, font-display = Barlow Condensed */
+  /* ---- Fonts (DESIGN.md §4) ----
+     font-display = Chakra Petch (headlines), font-sans = Archivo (body) */
   --font-*: initial;
-  --font-sans: var(--font-barlow), sans-serif;
-  --font-display: var(--font-barlow-condensed), sans-serif;
+  --font-sans: var(--font-archivo), sans-serif;
+  --font-display: var(--font-chakra), sans-serif;
 
-  /* ---- Text styles (DESIGN.md §4 table): size + line height (+ tracking) ---- */
-  --text-display-xl: 48px;
-  --text-display-xl--line-height: 48px;
-  --text-title: 30px;
+  /* ---- Text styles (DESIGN.md §4 table) ---- */
+  --text-poster: 40px; /* poster title */
+  --text-poster--line-height: 42px;
+  --text-date: 44px; /* big date / score */
+  --text-date--line-height: 1;
+  --text-title: 28px; /* screen title */
   --text-title--line-height: 32px;
-  --text-section: 15px;
-  --text-section--line-height: 18px;
-  --text-section--letter-spacing: 0.04em;
+  --text-event: 20px; /* event title in lists */
+  --text-event--line-height: 24px;
+  --text-label: 12px; /* category label */
+  --text-label--line-height: 16px;
+  --text-label--letter-spacing: 0.04em;
   --text-body: 16px;
   --text-body--line-height: 24px;
   --text-meta: 13px;
   --text-meta--line-height: 18px;
 
-  /* ---- Corners (DESIGN.md §5, §9): radius 0 everywhere ----
-     Every rounded-* class resolves to 0. `rounded-full` still makes true
-     circles (status dots, toggle knob), which DESIGN.md allows. */
+  /* ---- Corners (DESIGN.md §5): radius 0 everywhere ----
+     `rounded-full` still makes true circles (status dots). */
   --radius: 0;
   --radius-xs: 0;
   --radius-sm: 0;
@@ -54,7 +62,7 @@
   --radius-4xl: 0;
 }
 
-/* Base page styles: paper background, ink Barlow body text. */
+/* Base page styles: paper background, ink Archivo body text. */
 @layer base {
   html {
     background-color: var(--color-paper);
@@ -65,5 +73,10 @@
     font-family: var(--font-sans);
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
+  }
+  /* Keyboard focus ring: gold on ink areas would vanish on white, so use navy. */
+  :focus-visible {
+    outline: 2px solid var(--color-augie-navy);
+    outline-offset: 2px;
   }
 }

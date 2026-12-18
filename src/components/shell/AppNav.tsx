@@ -3,6 +3,8 @@
 // The app's navigation: the phone bottom tab bar and the desktop sidebar links.
 // It runs in the browser ("use client") because it reads the current URL to
 // highlight the page you're on.
+// Option D look: ink background, uppercase Chakra Petch labels,
+// active = white label + gold bar; inactive = soft gray.
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -11,6 +13,7 @@ import {
   CalendarBlank,
   Compass,
   House,
+  ShieldCheck,
   User,
   type Icon,
 } from "@phosphor-icons/react";
@@ -19,7 +22,7 @@ type NavItem = {
   href: string;
   label: string;
   icon: Icon;
-  onPhone: boolean; // phone tab bar has 4 tabs; Alerts is desktop-only (DESIGN.md §5)
+  onPhone: boolean; // phone tab bar has 4 tabs (DESIGN.md §5)
 };
 
 const NAV_ITEMS: NavItem[] = [
@@ -28,11 +31,17 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/calendar", label: "Calendar", icon: CalendarBlank, onPhone: true },
   { href: "/alerts", label: "Alerts", icon: Bell, onPhone: false },
   { href: "/me", label: "Me", icon: User, onPhone: true },
+  // Director only. Shown here because the sample viewer can preview every role.
+  { href: "/admin", label: "Admin", icon: ShieldCheck, onPhone: false },
 ];
 
+// Which tab a page belongs to, e.g. a club page lives under Explore.
 function isActive(href: string, pathname: string | null) {
   if (!pathname) return false;
-  return href === "/" ? pathname === "/" : pathname.startsWith(href);
+  if (href === "/") return pathname === "/" || pathname.startsWith("/events");
+  if (href === "/explore")
+    return pathname.startsWith("/explore") || pathname.startsWith("/clubs") || pathname.startsWith("/ims");
+  return pathname.startsWith(href);
 }
 
 /* ---------- Desktop sidebar links ---------- */
@@ -47,15 +56,12 @@ export function SidebarLinks({ pathname }: { pathname: string | null }) {
             <Link
               href={href}
               aria-current={active ? "page" : undefined}
-              className={`relative flex h-12 items-center gap-3 px-3 text-body font-medium ${
-                active ? "text-augie-navy" : "text-slate hover:text-ink"
+              className={`relative flex h-12 items-center gap-3 px-4 font-display text-[15px] font-bold uppercase ${
+                active ? "text-paper" : "text-soft hover:text-paper"
               }`}
             >
-              {/* Navy bar marks the active item */}
-              {active && (
-                <span aria-hidden className="absolute inset-y-2 left-0 w-1 bg-augie-navy" />
-              )}
-              <Icon size={24} weight="regular" aria-hidden />
+              {active && <span aria-hidden className="absolute inset-y-2 left-0 w-1 bg-augie-gold" />}
+              <Icon size={22} weight="regular" aria-hidden />
               {label}
             </Link>
           </li>
@@ -74,22 +80,17 @@ export function CurrentSidebarLinks() {
 export function TabBarLinks({ pathname }: { pathname: string | null }) {
   return (
     <ul className="grid grid-cols-4">
-      {NAV_ITEMS.filter((item) => item.onPhone).map(({ href, label, icon: Icon }) => {
+      {NAV_ITEMS.filter((item) => item.onPhone).map(({ href, label }) => {
         const active = isActive(href, pathname);
         return (
           <li key={href}>
             <Link
               href={href}
               aria-current={active ? "page" : undefined}
-              className={`relative flex h-16 flex-col items-center justify-center gap-1 text-meta font-medium ${
-                active ? "text-augie-navy" : "text-slate"
+              className={`flex h-14 items-center justify-center border-t-4 font-display text-[15px] font-bold uppercase ${
+                active ? "border-augie-gold text-paper" : "border-transparent text-soft"
               }`}
             >
-              {/* Navy bar along the top marks the active tab */}
-              {active && (
-                <span aria-hidden className="absolute top-0 left-1/2 h-1 w-8 -translate-x-1/2 bg-augie-navy" />
-              )}
-              <Icon size={24} weight="regular" aria-hidden />
               {label}
             </Link>
           </li>

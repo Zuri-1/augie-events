@@ -1,0 +1,129 @@
+"use client";
+
+// Explore screen content. Client-side for the IMs / Clubs / Events tabs and
+// the search box, which filter as you type.
+
+import { useState } from "react";
+import Link from "next/link";
+import { MagnifyingGlass } from "@phosphor-icons/react/ssr";
+import { ScreenHeader } from "@/components/ui/ScreenHeader";
+import { HeaderTabs } from "@/components/ui/Tabs";
+import { Body, EventRow, Mark, PosterBlock, SectionLabel, StatusDot } from "@/components/ui/blocks";
+import { dayLabel, weekdayShort } from "@/lib/dates";
+import { IMS, ORGS, SAMPLE_TODAY, eventsByDate } from "@/lib/sample-data";
+
+const TABS = ["IMs", "Clubs", "Events"] as const;
+type Tab = (typeof TABS)[number];
+
+// "3v3 Basketball" → ["3v3", "Basketball"] for the two poster lines
+const splitTitle = (name: string): [string, string] => {
+  const [first, ...rest] = name.split(" ");
+  return [first, rest.join(" ")];
+};
+
+const has = (text: string, q: string) => text.toLowerCase().includes(q.trim().toLowerCase());
+
+export function ExploreView() {
+  const [tab, setTab] = useState<Tab>("IMs");
+  const [q, setQ] = useState("");
+
+  const ims = IMS.filter((i) => has(i.name, q));
+  const clubs = ORGS.filter((o) => o.type === "club" && has(`${o.name} ${o.category}`, q));
+  const events = eventsByDate().filter((e) => e.start.slice(0, 10) >= SAMPLE_TODAY && has(e.title, q));
+
+  // Featured IM: the open one whose sign-ups close soonest.
+  const featured = IMS.filter((i) => i.status === "open" && i.signupBy).sort((a, b) =>
+    a.signupBy!.localeCompare(b.signupBy!),
+  )[0];
+
+  return (
+    <>
+      <ScreenHeader title="Explore">
+        <HeaderTabs label="What to explore" tabs={TABS} active={tab} onSelect={setTab} />
+      </ScreenHeader>
+
+      <Body className="gap-1.5">
+        <label htmlFor="q" className="sr-only">
+          Search
+        </label>
+        <div className="flex h-[46px] items-center gap-2.5 bg-mist px-3.5 text-slate">
+          <MagnifyingGlass size={20} aria-hidden />
+          <input
+            id="q"
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Search IMs, clubs, events"
+            className="grow bg-transparent text-body text-ink outline-none placeholder:text-slate"
+          />
+        </div>
+
+        {tab === "IMs" && (
+          <>
+            {featured && !q && (
+              <Link href={`/ims/${featured.slug}`} className="mt-2.5" aria-label={featured.name}>
+                <PosterBlock
+                  size="md"
+                  event={{ start: featured.signupBy!, posterTitle: splitTitle(featured.name) }}
+                  tag={`Sign-ups close ${weekdayShort(featured.signupBy!)}`}
+                  kicker="IM · Featured"
+                  meta={`Starts ${featured.season.split(" - ")[0]} · teams of ${featured.teams.replace(" players", "").replace(" to ", "-")}`}
+                />
+              </Link>
+            )}
+            <SectionLabel className="mt-3.5">All IMs</SectionLabel>
+            {ims.map((im) => (
+              <Link key={im.slug} href={`/ims/${im.slug}`} className="flex items-center gap-3.5 py-3 text-ink">
+                <Mark>{im.mark}</Mark>
+                <div className="grow">
+                  <div className="font-display text-[19px] font-bold">{im.name}</div>
+                  <div className="text-meta text-slate">{im.statusNote}</div>
+                </div>
+                <StatusDot status={im.status} />
+              </Link>
+            ))}
+          </>
+        )}
+
+        {tab === "Clubs" && (
+          <>
+            <SectionLabel className="mt-3.5">All clubs</SectionLabel>
+            {clubs.map((c) => (
+              <Link key={c.slug} href={`/clubs/${c.slug}`} className="flex items-center gap-3.5 py-3 text-ink">
+                <Mark>
+                  {c.name
+                    .split(" ")
+                    .filter((w) => w !== "and")
+                    .map((w) => w[0])
+                    .join("")
+                    .slice(0, 3)}
+                </Mark>
+                <div className="grow">
+                  <div className="font-display text-[19px] font-bold">{c.name}</div>
+                  <div className="text-meta text-slate">
+                    {c.category} · {c.members} members
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </>
+        )}
+
+        {tab === "Events" && (
+          <>
+            <SectionLabel className="mt-3.5">From {dayLabel(SAMPLE_TODAY)} on</SectionLabel>
+            {events.map((e) => (
+              <EventRow key={e.id} event={e} />
+            ))}
+          </>
+        )}
+
+        {((tab === "IMs" && ims.length === 0) ||
+          (tab === "Clubs" && clubs.length === 0) ||
+          (tab === "Events" && events.length === 0)) && (
+          <p className="py-8 text-center text-slate">No matches for &ldquo;{q}&rdquo;</p>
+        )}
+      </Body>
+    </>
+  );
+}

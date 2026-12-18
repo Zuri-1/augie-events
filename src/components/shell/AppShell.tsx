@@ -1,9 +1,12 @@
 // The frame around every page:
-// - Desktop (wide screens): left sidebar with logo, app name and links.
-// - Phone (narrow screens): bottom tab bar.
-// Sidebar and tab bar sit on a `mist` background; no borders (DESIGN.md §5).
+// - Desktop (wide screens): ink left sidebar with logo, app name and links.
+// - Phone (narrow screens): ink bottom tab bar. Detail screens (an event,
+//   New post, Admin) hide it with phoneTabs={false} and use a back arrow.
+// Page content sits in a centered column so it reads like the phone design
+// on big screens too.
 
 import { Suspense } from "react";
+import Link from "next/link";
 import { Logo } from "./Logo";
 import {
   CurrentSidebarLinks,
@@ -12,18 +15,28 @@ import {
   TabBarLinks,
 } from "./AppNav";
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+export function AppShell({
+  children,
+  phoneTabs = true,
+}: {
+  children: React.ReactNode;
+  phoneTabs?: boolean;
+}) {
   return (
     <div className="flex min-h-full flex-1">
       {/* Desktop sidebar (hidden on phones) */}
-      <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col gap-8 bg-mist px-4 py-8 lg:flex">
-        <div className="flex items-center gap-3 px-3">
-          <Logo />
-          <span className="font-display text-title font-bold">Augie Events</span>
-        </div>
+      <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col gap-10 bg-ink px-4 py-8 lg:flex">
+        <Link href="/" className="flex items-center gap-3 px-4 text-paper">
+          <Logo width={36} priority />
+          <span className="font-display text-[22px] leading-6 font-bold uppercase">
+            Augie
+            <br />
+            <span className="text-augie-gold">Events</span>
+          </span>
+        </Link>
         <nav aria-label="Main">
           {/* Suspense: while the current page isn't known yet, show the links
-              with nothing highlighted (needed for pages like /posts/[id]). */}
+              with nothing highlighted (needed with cacheComponents). */}
           <Suspense fallback={<SidebarLinks pathname={null} />}>
             <CurrentSidebarLinks />
           </Suspense>
@@ -31,17 +44,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Page content. Bottom padding keeps it clear of the phone tab bar. */}
-      <div className="flex-1 pb-20 lg:pb-0 lg:pl-60">{children}</div>
+      <div className={`flex-1 lg:pb-0 lg:pl-60 ${phoneTabs ? "pb-20" : ""}`}>
+        <div className="mx-auto flex min-h-full max-w-3xl flex-col">{children}</div>
+      </div>
 
       {/* Phone bottom tab bar (hidden on desktop) */}
-      <nav
-        aria-label="Main"
-        className="fixed inset-x-0 bottom-0 bg-mist pb-[env(safe-area-inset-bottom)] lg:hidden"
-      >
-        <Suspense fallback={<TabBarLinks pathname={null} />}>
-          <CurrentTabBarLinks />
-        </Suspense>
-      </nav>
+      {phoneTabs && (
+        <nav
+          aria-label="Main"
+          className="fixed inset-x-0 bottom-0 z-10 bg-ink pb-[env(safe-area-inset-bottom)] lg:hidden"
+        >
+          <Suspense fallback={<TabBarLinks pathname={null} />}>
+            <CurrentTabBarLinks />
+          </Suspense>
+        </nav>
+      )}
     </div>
   );
 }

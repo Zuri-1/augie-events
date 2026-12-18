@@ -14,50 +14,54 @@ A phone-first app where Augustana students find clubs and intramurals, see what'
 | Director | Everything above + add/remove Execs and IM Staff |
 
 ## 3. Color tokens (use tokens, never raw hex in components)
+Final look (Dec 18): **option D**, the Scoreboard + Poster mix. Dark ink bands with gold as the loud accent. Reference screens are on the "App screens" row of the design canvas.
+
 | Token | Hex | Use |
 |---|---|---|
 | `paper` | #FFFFFF | Main background |
-| `mist` | #F1F3F6 | Background shift to group content (instead of cards) |
-| `ink` | #14171C | Headlines, primary buttons, body text |
+| `mist` | #F1F3F6 | Background shift to group content (instead of cards), input fields, alert strip |
+| `ink` | #14171C | Header band, bottom tab bar, poster blocks, score modules, primary buttons, body text |
 | `slate` | #4A5260 | Secondary text, meta info |
-| `hairline` | #E2E5EA | Only for input fields and table rows, nowhere else |
-| `augie-navy` | #002F6C | Accent: active tab, links, selected state, role tags |
-| `augie-gold` | #FFDD00 | Accent: live scores, "registration closing", active-tab marker. Max one gold element per screen |
-| `status-open` | #115740 | "Open" status text/dot |
-| `status-live` | #0067B9 | "Ongoing" status text/dot |
-| `status-done` | #63513D | "Finished" status text/dot |
-| `alert` | #9E2A2B | Deadlines today, destructive actions |
+| `soft` | #A9B0BC | Inactive tabs and secondary text on ink |
+| `augie-gold` | #FFDD00 | Big dates on posters, scores, deadline tags, active tab bar and underline, Follow / IMLeagues buttons on ink, selected calendar day |
+| `augie-navy` | #002F6C | Category labels on white (e.g. "CLUB · CLIMBING CLUB"), text links on white, role tags |
+| `status-open` | #115740 | "Open" status dot + word |
+| `status-live` | #0067B9 | "In season" status dot + word |
+| `status-done` | #63513D | "Finished" status dot + word |
+| `alert` | #9E2A2B | Deadlines, reports, destructive actions |
 
 Rules:
-- Navy + gold together cover **under 15%** of any screen.
-- No beige or cream backgrounds. No gradients except on real photos (scrim for text).
-- Status is shown with a small colored dot + word, not filled pill badges everywhere.
+- Every screen has an ink top band (logo or back arrow, uppercase title, at most one action icon, optional tabs with a gold underline) and an ink tab bar whose active tab has a 4px gold top bar.
+- Gold lives on ink. Never put gold text on white (too little contrast). On white, gold may only be a filled block with ink text.
+- Primary button: ink fill, white text. Secondary: white with a 2px ink outline. On an ink band the primary becomes gold with ink text.
+- No offsets, drop shadows, tilted tags or decorative lines (those were option B and were cut).
+- No beige or cream backgrounds. No gradients except a scrim on real photos.
 
 ## 4. Typography
-- **Display:** Barlow Condensed (Bold / SemiBold). Used for screen titles, scores, big numbers, sport names. Uppercase is allowed for short labels and scores.
-- **Body:** Barlow (Regular / Medium / SemiBold).
-- **Upgrade if available:** DIN 2014 (Adobe Fonts) replaces Barlow. That's Augustana's official typeface.
-- **Banned:** Inter, Fraunces, Poppins, Roboto, system default serif/sans.
+- **Headlines:** Chakra Petch (SemiBold 600 / Bold 700), Google Fonts. Screen titles, poster titles (uppercase), event titles, big dates, scores, tab labels, club names.
+- **Body:** Archivo (Regular 400 / Medium 500 / SemiBold 600), Google Fonts. Times, places, buttons, labels, meta.
+- DIN 2014 (Adobe Fonts) is no longer the plan; it can't load on the web without an Adobe kit.
+- **Banned:** Inter, Fraunces, Poppins, Roboto, Barlow, system default serif/sans.
 
 | Style | Font | Size / line height |
 |---|---|---|
-| Display XL (scores, hero numbers) | Barlow Condensed Bold | 48 / 48 |
-| Title | Barlow Condensed Bold | 30 / 32 |
-| Section | Barlow Condensed SemiBold, uppercase, +4% tracking | 15 / 18 |
-| Body | Barlow Regular | 16 / 24 |
-| Body strong | Barlow SemiBold | 16 / 24 |
-| Meta | Barlow Medium | 13 / 18, `slate` |
+| Poster title | Chakra Petch Bold, uppercase | 40 / 42 |
+| Big date / score | Chakra Petch Bold | 40–44 / 1 |
+| Screen title | Chakra Petch Bold, uppercase | 28 / 32 |
+| Event title (list) | Chakra Petch SemiBold | 20 / 24 |
+| Category label | Archivo SemiBold, uppercase, +4% tracking, navy | 12 / 16 |
+| Body | Archivo Regular | 16 / 24 |
+| Meta | Archivo Medium | 13 / 18, `slate` |
 
 ## 5. Layout rules
 - Canvas: 390 × 844 (iPhone) and 1440 × 900 (desktop, left sidebar). 8px spacing grid; outer margin 20px on phones.
-- **Sharp edges everywhere: corner radius 0** on buttons, inputs, cards, tiles, images, marks, modals, tags and toggles. It's a sports app; square corners read athletic. Only round things that are truly circles (status dots, the toggle knob).
-- **Hierarchy comes from scale, weight and whitespace — not boxes.** Default to plain lists on `paper`; group related content with a `mist` background band instead of a card.
-- **Cards are allowed only for:** live score modules and photos/posters. Max 2 card types per screen.
-- **No 1px borders** around sections, headers, lists or tab bars. Use 24–32px spacing between sections.
-- **Break symmetry:** the home screen uses an uneven bento layout (one large tile + two small), not equal columns.
-- **Top of screen:** title + at most ONE action icon. No subtitles like "Manage your X", no request counts, no stacked badges.
-- **One primary action per screen**, ink-filled, full width at the bottom when it's a commit action (Register, Publish, Save).
-- Bottom tab bar (phone): 4 tabs — Feed, Explore, Calendar, Me. Active = navy icon + navy bar. Desktop uses a left sidebar with the same items plus Alerts (and Admin for the Director).
+- **Sharp edges everywhere: corner radius 0.** Only true circles stay round (status dots).
+- **Hierarchy comes from scale, weight and whitespace, not boxes.** Plain lists on `paper`; group with a `mist` band instead of a card.
+- **Blocks allowed:** the ink poster block (gold tag top-left, gold date column, uppercase title) and the ink score module. Max 2 block types per screen.
+- **No 1px borders** around sections, headers, lists or tab bars.
+- **Date column pattern:** day name, big number, month, stacked on the left of every event row.
+- **One primary action per screen.** Event posts always pair "Sign up on IMLeagues" (or RSVP) with "+ Calendar".
+- Bottom tab bar (phone): ink, 4 tabs (Feed, Explore, Calendar, Me) in uppercase Chakra Petch. Active = white label + gold top bar; inactive = `soft`.
 
 ## 6. Icons and imagery
 - One icon set only: **Phosphor (Regular weight, 1.5px stroke look)** or Lucide. No emoji anywhere in the UI.
@@ -67,9 +71,10 @@ Rules:
 ## 7. Components (build these once, reuse everywhere)
 - `ListRow`: leading avatar/sport mark, title, meta, trailing status dot or chevron. No border; 16px vertical padding.
 - `StatusDot`: 8px dot + word (Open / Ongoing / Finished).
-- `ScoreModule`: ink background, team names in Barlow Condensed, scores in gold Display XL.
-- `SegmentedTabs`: text tabs with a navy underline for the selected one, not pill buttons.
-- `PrimaryButton` (ink), `SecondaryButton` (text-only navy), `LinkOut` (navy text + external-link icon, for IMLeagues).
+- `ScoreModule`: ink background, team names in Chakra Petch, scores in gold.
+- `SegmentedTabs`: uppercase text tabs with a gold underline on ink (navy underline on white), not pill buttons.
+- `PosterBlock`: ink block, gold deadline tag, gold date column, uppercase Chakra Petch title.
+- `PrimaryButton` (ink fill, white text; gold fill on ink bands), `SecondaryButton` (white, 2px ink outline), `LinkOut` (navy text + external-link icon, for IMLeagues).
 - `RoleTag`: tiny uppercase text in navy, no fill (Exec, IM Staff, Director).
 
 ## 8. Copy voice

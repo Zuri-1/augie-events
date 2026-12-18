@@ -1,0 +1,102 @@
+"use client";
+
+// Admin screen content (Director only). Client-side for the People / Reports
+// tabs and so Remove takes a person off the list. Sample only: nothing saved.
+
+import { useState } from "react";
+import { ScreenHeader } from "@/components/ui/ScreenHeader";
+import { HeaderTabs } from "@/components/ui/Tabs";
+import { Body, SectionLabel } from "@/components/ui/blocks";
+import { POSTERS, REPORTS } from "@/lib/sample-data";
+
+const TABS = ["People", "Reports"] as const;
+type Tab = (typeof TABS)[number];
+
+export function AdminView() {
+  const [tab, setTab] = useState<Tab>("People");
+  const [people, setPeople] = useState(POSTERS);
+  const [reports, setReports] = useState(REPORTS);
+  const [note, setNote] = useState("");
+
+  return (
+    <>
+      <ScreenHeader title="Admin" backHref="/me">
+        <HeaderTabs label="Admin sections" tabs={TABS} active={tab} onSelect={setTab} />
+      </ScreenHeader>
+      <Body className="gap-1">
+        {reports.length > 0 && tab === "People" && (
+          <div className="flex items-center gap-2.5 bg-alert-tint px-3.5 py-3 text-sm font-semibold text-alert">
+            <span className="grow">
+              {reports.length} post was reported today
+            </span>
+            <button type="button" onClick={() => setTab("Reports")} className="underline">
+              Review
+            </button>
+          </div>
+        )}
+
+        {tab === "People" && (
+          <>
+            <SectionLabel className="mt-3">Who can post · {people.length}</SectionLabel>
+            {people.map((p) => (
+              <div key={p.name} className="flex items-center gap-3 py-2.5">
+                <div className="flex size-10 shrink-0 items-center justify-center bg-ink font-display font-bold text-augie-gold">
+                  {p.initials}
+                </div>
+                <div className="grow">
+                  <div className="text-[15px] font-semibold">{p.name}</div>
+                  <div className="text-meta text-slate">{p.org}</div>
+                </div>
+                <div className="text-right">
+                  <div className="font-display text-label font-bold text-augie-navy uppercase">{p.role}</div>
+                  <button
+                    type="button"
+                    onClick={() => setPeople(people.filter((x) => x !== p))}
+                    className="text-meta font-semibold text-alert"
+                  >
+                    Remove
+                  </button>
+                </div>
+              </div>
+            ))}
+            <button
+              type="button"
+              onClick={() => setNote("Adding people comes with sign-in. For now this is a preview.")}
+              className="mt-3.5 flex items-center justify-center bg-ink py-3 text-[15px] font-semibold text-paper"
+            >
+              Add Exec or IM Staff
+            </button>
+            {note && (
+              <p role="status" className="mt-2 text-meta text-slate">
+                {note}
+              </p>
+            )}
+          </>
+        )}
+
+        {tab === "Reports" && (
+          <>
+            <SectionLabel className="mt-1">Open reports · {reports.length}</SectionLabel>
+            {reports.length === 0 && <p className="py-3 text-slate">All clear.</p>}
+            {reports.map((r) => (
+              <div key={r.id} className="flex flex-col gap-1 py-3">
+                <div className="font-display text-event font-bold">{r.post}</div>
+                <div className="text-sm text-slate">
+                  {r.reason} · from {r.from.toLowerCase()}
+                </div>
+                <div className="mt-1 flex gap-5 text-sm font-semibold">
+                  <button type="button" onClick={() => setReports([])} className="py-1 text-alert">
+                    Remove post
+                  </button>
+                  <button type="button" onClick={() => setReports([])} className="py-1 text-augie-navy">
+                    Dismiss
+                  </button>
+                </div>
+              </div>
+            ))}
+          </>
+        )}
+      </Body>
+    </>
+  );
+}
