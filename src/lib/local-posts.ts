@@ -4,7 +4,7 @@
 // Supabase queries and the rest of the app stays the same.
 
 import { useSyncExternalStore } from "react";
-import { EVENTS, type EventPost } from "./sample-data";
+import { EVENTS, type EventPost } from "./data";
 
 const KEY = "augie-events:local-posts";
 const EMPTY: EventPost[] = [];
@@ -54,8 +54,6 @@ export function addLocalPost(post: EventPost) {
 export function removeLocalPost(id: string) {
   write(read().filter((p) => p.id !== id));
 }
-
-export const isLocalPost = (id: string) => id.startsWith("local-");
 
 /** Posts made in this browser. Empty during the server render. */
 export function useLocalPosts() {

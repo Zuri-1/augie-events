@@ -9,17 +9,24 @@ import { GearSix } from "@phosphor-icons/react/ssr";
 import { Menu } from "@/components/ui/Menu";
 import { HeaderTabs } from "@/components/ui/Tabs";
 import { WIDE, Body, EventRow, Mark, initials } from "@/components/ui/blocks";
-import { ME, SAMPLE_TODAY, eventsByDate, getEvent, getOrg } from "@/lib/sample-data";
+import { ME, getOrg } from "@/lib/data";
+import { dayKey } from "@/lib/dates";
+import { useAllEvents } from "@/lib/local-posts";
+import { useToday } from "@/lib/today";
 
 const TABS = ["Saved", "Upcoming", "Following"] as const;
 type Tab = (typeof TABS)[number];
 
+const Empty = ({ children }: { children: React.ReactNode }) => <p className="py-6 text-slate">{children}</p>;
+
 export function MeView() {
   const [tab, setTab] = useState<Tab>("Saved");
 
-  const saved = ME.saved.map(getEvent).filter((e) => e !== undefined);
-  const upcoming = eventsByDate().filter(
-    (e) => e.start.slice(0, 10) >= SAMPLE_TODAY && (ME.addedToCalendar.includes(e.id) || ME.saved.includes(e.id)),
+  const today = useToday();
+  const all = useAllEvents();
+  const saved = all.filter((e) => ME.saved.includes(e.id));
+  const upcoming = all.filter(
+    (e) => today && dayKey(e.start) >= today && (ME.addedToCalendar.includes(e.id) || ME.saved.includes(e.id)),
   );
   const following = ME.following.map(getOrg).filter((o) => o !== undefined);
 
@@ -44,7 +51,9 @@ export function MeView() {
           />
         </div>
         <p className="relative -mt-1.5 text-meta text-soft lg:-mt-3 lg:text-base">
-          Following {ME.following.length} clubs and IMs
+          {ME.following.length
+            ? `Following ${ME.following.length} ${ME.following.length === 1 ? "club or IM" : "clubs and IMs"}`
+            : "Not following any clubs or IMs yet"}
         </p>
         <div className="relative">
           <HeaderTabs label="Your lists" tabs={TABS} active={tab} onSelect={setTab} />
@@ -54,6 +63,9 @@ export function MeView() {
 
       <Body className="pt-2 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-16 lg:pt-0">
         <div className="flex flex-col">
+        {tab === "Saved" && saved.length === 0 && <Empty>Posts you save show up here.</Empty>}
+        {tab === "Upcoming" && upcoming.length === 0 && <Empty>Events you save or add to your calendar show up here.</Empty>}
+        {tab === "Following" && following.length === 0 && <Empty>Follow a club or IM from Explore.</Empty>}
         {tab === "Saved" && saved.map((e) => <EventRow key={e.id} event={e} />)}
         {tab === "Upcoming" && upcoming.map((e) => <EventRow key={e.id} event={e} />)}
         {tab === "Following" &&

@@ -7,7 +7,7 @@ import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { HeaderTabs } from "@/components/ui/Tabs";
 import { HoldToConfirm, SlideAway } from "@/components/ui/HoldToConfirm";
 import { Body, SectionLabel } from "@/components/ui/blocks";
-import { POSTERS, REPORTS } from "@/lib/sample-data";
+import { POSTERS, REPORTS } from "@/lib/data";
 
 const TABS = ["People", "Reports"] as const;
 type Tab = (typeof TABS)[number];
@@ -39,6 +39,7 @@ export function AdminView() {
         {tab === "People" && (
           <>
             <SectionLabel className="mt-3">Who can post ({people.length})</SectionLabel>
+            {people.length === 0 && <p className="py-3 text-slate">Nobody has been added yet.</p>}
             {people.map((p) => (
               <SlideAway
                 key={p.name}
@@ -64,7 +65,7 @@ export function AdminView() {
               </div>
               </SlideAway>
             ))}
-            <p className="text-meta text-slate">Press and hold Remove to take someone off.</p>
+            {people.length > 0 && <p className="text-meta text-slate">Press and hold Remove to take someone off.</p>}
             <button
               type="button"
               onClick={() => setNote("Adding people needs sign-in, which isn't built yet.")}

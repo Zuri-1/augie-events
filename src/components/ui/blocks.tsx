@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowSquareOut } from "@phosphor-icons/react/ssr";
 import { dateColumn, timeLabel } from "@/lib/dates";
 import { googleCalendarUrl } from "@/lib/google-calendar";
-import { categoryLabel, type EventPost, type ImStatus } from "@/lib/sample-data";
+import { categoryLabel, type EventPost, type ImStatus } from "@/lib/data";
 
 /* ---------- Wide-screen container ----------
    On laptops every screen lines up on one 1200px column next to the sidebar. */

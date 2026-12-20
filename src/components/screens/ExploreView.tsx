@@ -8,8 +8,10 @@ import { MagnifyingGlass } from "@phosphor-icons/react/ssr";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { HeaderTabs } from "@/components/ui/Tabs";
 import { Body, EventRow, Mark, PosterBlock, SectionLabel, StatusDot, initials } from "@/components/ui/blocks";
-import { dayLabel, weekdayShort } from "@/lib/dates";
-import { IMS, ORGS, SAMPLE_TODAY, eventsByDate } from "@/lib/sample-data";
+import { dayKey, weekdayShort } from "@/lib/dates";
+import { IMS, ORGS } from "@/lib/data";
+import { useAllEvents } from "@/lib/local-posts";
+import { useToday } from "@/lib/today";
 
 const TABS = ["IMs", "Clubs", "Events"] as const;
 type Tab = (typeof TABS)[number];
@@ -28,7 +30,8 @@ export function ExploreView() {
 
   const ims = IMS.filter((i) => has(i.name, q));
   const clubs = ORGS.filter((o) => o.type === "club" && has(`${o.name} ${o.category}`, q));
-  const events = eventsByDate().filter((e) => e.start.slice(0, 10) >= SAMPLE_TODAY && has(e.title, q));
+  const today = useToday();
+  const events = useAllEvents().filter((e) => today && dayKey(e.start) >= today && has(e.title, q));
 
   // Featured IM: the open one whose sign-ups close soonest.
   const featured = IMS.filter((i) => i.status === "open" && i.signupBy).sort((a, b) =>
@@ -106,7 +109,7 @@ export function ExploreView() {
 
         {tab === "Events" && (
           <>
-            <SectionLabel className="mt-3.5 lg:mt-0">From {dayLabel(SAMPLE_TODAY)} on</SectionLabel>
+            <SectionLabel className="mt-3.5 lg:mt-0">Coming up</SectionLabel>
             <div className="flex flex-col lg:grid lg:grid-cols-2 lg:gap-x-12">
               {events.map((e) => (
                 <EventRow key={e.id} event={e} />
@@ -119,7 +122,11 @@ export function ExploreView() {
           (tab === "Clubs" && clubs.length === 0) ||
           (tab === "Events" && events.length === 0)) && (
           <p className="py-8 text-center text-slate">
-            {q.trim() ? <>No matches for &ldquo;{q}&rdquo;</> : "Nothing posted yet."}
+            {q.trim() ? (
+              <>No matches for &ldquo;{q}&rdquo;</>
+            ) : (
+              { IMs: "No IMs listed yet.", Clubs: "No clubs listed yet.", Events: "Nothing coming up yet." }[tab]
+            )}
           </p>
         )}
       </Body>

@@ -9,7 +9,9 @@ import { HeaderIconButton, ScreenHeader } from "@/components/ui/ScreenHeader";
 import { Body, SectionLabel } from "@/components/ui/blocks";
 import { addDays, dateColumn, dayKey, dayLabel, monthName, timeLabel, weekOf } from "@/lib/dates";
 import { googleCalendarUrl } from "@/lib/google-calendar";
-import { ME, SAMPLE_TODAY, getOrg, type EventPost } from "@/lib/sample-data";
+import { ME, getOrg, type EventPost } from "@/lib/data";
+import { useToday } from "@/lib/today";
+import { PageSkeleton } from "@/components/ui/Skeleton";
 import { useAllEvents } from "@/lib/local-posts";
 
 /** "+ Add" opens Google Calendar, then reads "Added". */
@@ -30,14 +32,18 @@ function AddLink({ event, added, onAdd }: { event: EventPost; added: boolean; on
 }
 
 export function CalendarView() {
-  const [selected, setSelected] = useState(SAMPLE_TODAY);
+  const today = useToday();
+  const [picked, setSelected] = useState<string | null>(null);
   const [mineOnly, setMineOnly] = useState(false);
   const [added, setAdded] = useState<string[]>(ME.addedToCalendar);
 
-  const week = weekOf(selected);
   const all = useAllEvents().filter(
     (e) => !mineOnly || added.includes(e.id) || ME.following.includes(e.orgSlug),
   );
+
+  if (!today) return <PageSkeleton poster={false} />;
+  const selected = picked ?? today;
+  const week = weekOf(selected);
   // Phone list: the picked day and the rest of its week.
   const days = week.filter((d) => d >= selected);
 
@@ -94,7 +100,7 @@ export function CalendarView() {
         <div className="hidden lg:grid lg:grid-cols-7 lg:gap-px lg:bg-mist">
           {week.map((d) => {
             const c = dateColumn(d);
-            const isToday = d === SAMPLE_TODAY;
+            const isToday = d === today;
             const list = all.filter((e) => dayKey(e.start) === d);
             return (
               <section key={d} className="flex min-h-[420px] min-w-0 flex-col bg-paper">
@@ -127,7 +133,7 @@ export function CalendarView() {
             return (
               <section key={d} className="mt-2.5 first:mt-0">
                 <SectionLabel>
-                  {d === SAMPLE_TODAY && <span className="mr-2 text-ink">Today</span>}
+                  {d === today && <span className="mr-2 text-ink">Today</span>}
                   {dayLabel(d)}
                 </SectionLabel>
                 {list.length === 0 && <p className="py-2.5 text-meta text-slate">Nothing posted</p>}

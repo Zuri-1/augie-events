@@ -7,10 +7,12 @@ import { EnvelopeSimple } from "@phosphor-icons/react/ssr";
 import { BackLink } from "@/components/ui/ScreenHeader";
 import { WIDE, Body, EventRow, SectionLabel } from "@/components/ui/blocks";
 import { FollowButton } from "@/components/ui/interactive";
-import { ME, ORGS, eventsByDate, getOrg } from "@/lib/sample-data";
+import { ME, ORGS, eventsByDate, getOrg } from "@/lib/data";
 
 export function generateStaticParams() {
-  return ORGS.filter((o) => o.type === "club").map((o) => ({ slug: o.slug }));
+  const clubs = ORGS.filter((o) => o.type === "club").map((o) => ({ slug: o.slug }));
+  // The build needs at least one page; with no clubs yet this one is a 404.
+  return clubs.length ? clubs : [{ slug: "none" }];
 }
 
 export default async function ClubPage({ params }: PageProps<"/clubs/[slug]">) {

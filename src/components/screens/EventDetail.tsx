@@ -5,7 +5,7 @@ import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { Body, EventActions, InfoRows, PosterArt, SectionLabel } from "@/components/ui/blocks";
 import { ReactBar, ShareButton } from "@/components/ui/interactive";
 import { dayLabel, weekdayShort, whenLabel } from "@/lib/dates";
-import { ME, categoryLabel, getOrg, type EventPost } from "@/lib/sample-data";
+import { ME, categoryLabel, getOrg, type EventPost } from "@/lib/data";
 
 export function EventDetail({ event, extra }: { event: EventPost; extra?: React.ReactNode }) {
   const org = getOrg(event.orgSlug);

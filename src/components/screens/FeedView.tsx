@@ -9,18 +9,11 @@ import { HeaderTabs } from "@/components/ui/Tabs";
 import { SearchExpand } from "@/components/ui/SearchExpand";
 import { Body, EventActions, EventSummary, PosterArt, SectionLabel } from "@/components/ui/blocks";
 import { ReactBar } from "@/components/ui/interactive";
-import { clearJustPosted, getJustPosted, isLocalPost, useAllEvents } from "@/lib/local-posts";
-import { relativeDay, timeLabel, weekdayShort, daysBetween } from "@/lib/dates";
-import {
-  ME,
-  SAMPLE_TODAY,
-  categoryLabel,
-  eventsByDate,
-  getIm,
-  getOrg,
-  isIm,
-  type EventPost,
-} from "@/lib/sample-data";
+import { PageSkeleton } from "@/components/ui/Skeleton";
+import { clearJustPosted, getJustPosted, useAllEvents } from "@/lib/local-posts";
+import { dayKey, relativeDay, timeLabel, weekdayShort, daysBetween } from "@/lib/dates";
+import { useToday } from "@/lib/today";
+import { ME, categoryLabel, getIm, getOrg, isIm, type EventPost } from "@/lib/data";
 
 const TABS = ["All", "IMs", "Clubs", "Following"] as const;
 type Tab = (typeof TABS)[number];
@@ -33,9 +26,9 @@ function matches(tab: Tab, e: EventPost) {
 }
 
 // The soonest sign-up deadline in the next 2 days, for the strip under the header.
-function nextDeadline() {
-  return eventsByDate()
-    .filter((e) => e.signupBy && daysBetween(SAMPLE_TODAY, e.signupBy) >= 0 && daysBetween(SAMPLE_TODAY, e.signupBy) <= 2)
+function nextDeadline(events: EventPost[], today: string) {
+  return events
+    .filter((e) => e.signupBy && daysBetween(today, e.signupBy) >= 0 && daysBetween(today, e.signupBy) <= 2)
     .sort((a, b) => a.signupBy!.localeCompare(b.signupBy!))[0];
 }
 
@@ -44,9 +37,9 @@ function matchesSearch(q: string, e: EventPost) {
   return text.includes(q.trim().toLowerCase());
 }
 
-function deadlineText(e: EventPost) {
+function deadlineText(e: EventPost, today: string) {
   const name = getIm(e.imSlug ?? "")?.name ?? e.title;
-  return `${name} sign-ups close ${relativeDay(SAMPLE_TODAY, e.signupBy!)}, ${timeLabel(e.signupBy!)}`;
+  return `${name} sign-ups close ${relativeDay(today, e.signupBy!)}, ${timeLabel(e.signupBy!)}`;
 }
 
 /** One post: who and when on top, the poster, then sign up, calendar, like and save. */
@@ -81,14 +74,8 @@ export function FeedView() {
   const [q, setQ] = useState("");
   const searching = q.trim().length > 0;
 
+  const today = useToday();
   const all = useAllEvents();
-  // Posts made in this browser always show, whatever their date.
-  const upcoming = all.filter(
-    (e) =>
-      (isLocalPost(e.id) || e.start.slice(0, 10) >= SAMPLE_TODAY) &&
-      matches(tab, e) &&
-      (!searching || matchesSearch(q, e)),
-  );
 
   // Just published from New post: jump to it and say where it lives.
   const [posted] = useState(getJustPosted);
@@ -96,9 +83,19 @@ export function FeedView() {
     if (!posted) return;
     clearJustPosted();
     document.getElementById(`post-${posted}`)?.scrollIntoView({ block: "start" });
-  }, [posted]);
-  const deadline = nextDeadline();
-  const mine = eventsByDate().filter((e) => ME.addedToCalendar.includes(e.id) || ME.saved.includes(e.id)).slice(0, 4);
+  }, [posted, today]);
+
+  if (!today) return <PageSkeleton />;
+
+  // A post that was just published always shows, even with a past date.
+  const upcoming = all.filter(
+    (e) =>
+      (dayKey(e.start) >= today || e.id === posted) && matches(tab, e) && (!searching || matchesSearch(q, e)),
+  );
+  const deadline = nextDeadline(all, today);
+  const mine = all
+    .filter((e) => dayKey(e.start) >= today && (ME.addedToCalendar.includes(e.id) || ME.saved.includes(e.id)))
+    .slice(0, 4);
 
   return (
     <>
@@ -116,7 +113,7 @@ export function FeedView() {
           className="flex items-center gap-2 bg-mist px-5 py-2.5 text-meta font-semibold lg:hidden"
         >
           <span aria-hidden className="size-2 shrink-0 rounded-full bg-alert" />
-          {deadlineText(deadline)}
+          {deadlineText(deadline, today)}
         </Link>
       )}
 
@@ -132,7 +129,9 @@ export function FeedView() {
               </p>
             )}
             {!searching && upcoming.length === 0 && (
-              <p className="py-10 text-center text-slate">No upcoming events here. Follow a club or IM from Explore.</p>
+              <p className="py-10 text-center text-slate">
+                {tab === "Following" ? "Follow a club or IM from Explore to see its posts here." : "Nothing coming up yet."}
+              </p>
             )}
             <div className="flex flex-col gap-12 lg:gap-16 xl:grid xl:grid-cols-2 xl:items-start xl:gap-x-8">
               {upcoming.map((e) => (
@@ -146,12 +145,13 @@ export function FeedView() {
             {deadline && (
               <Link href={`/events/${deadline.id}`} className="flex flex-col gap-1 bg-alert-tint px-5 py-4 text-alert">
                 <span className="font-display text-sm font-bold uppercase">Deadline</span>
-                <span className="text-base font-semibold">{deadlineText(deadline)}</span>
+                <span className="text-base font-semibold">{deadlineText(deadline, today)}</span>
               </Link>
             )}
 
             <section className="flex flex-col">
               <SectionLabel>On your calendar</SectionLabel>
+              {mine.length === 0 && <p className="py-2.5 text-meta text-slate">Nothing added yet.</p>}
               {mine.map((e) => (
                 <Link key={e.id} href={`/events/${e.id}`} className="flex items-baseline gap-3 py-2.5 text-ink">
                   <span className="w-[86px] shrink-0 font-display text-sm font-bold uppercase">

@@ -11,8 +11,9 @@ import { ImageSquare } from "@phosphor-icons/react/ssr";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { Body, EventSummary, PosterArt, WIDE } from "@/components/ui/blocks";
 import { addHours } from "@/lib/dates";
+import { useToday } from "@/lib/today";
 import { addLocalPost, markJustPosted } from "@/lib/local-posts";
-import { ORGS, orgLabel, type EventPost } from "@/lib/sample-data";
+import { ORGS, orgLabel, type EventPost } from "@/lib/data";
 
 const INPUT = "h-[46px] w-full bg-mist px-3 text-body text-ink outline-none focus:ring-2 focus:ring-augie-navy";
 
@@ -77,7 +78,9 @@ export function CreatePostView() {
   const [fileError, setFileError] = useState("");
   const [tried, setTried] = useState(false);
 
-  const start = date && time ? `${date}T${time}` : "2027-01-21T19:00";
+  const today = useToday();
+  // Until a date is picked, the preview shows today at 7 PM.
+  const start = date && time ? `${date}T${time}` : today && `${date || today}T${time || "19:00"}`;
   const draft = { start, title: title || "Your event", posterTitle: splitTitle(title || "Your event"), poster };
 
   async function pickPoster(file?: File) {
@@ -122,10 +125,10 @@ export function CreatePostView() {
   }
 
   // The post exactly as it will look in the feed.
-  const feedPreview = (
+  const feedPreview = start && (
     <div className="flex flex-col gap-3">
       <EventSummary start={start} kicker={orgLabel(group)} title={draft.title} location={place || "Place"} />
-      <PosterArt event={draft} kicker={orgLabel(group)} />
+      <PosterArt event={{ ...draft, start }} kicker={orgLabel(group)} />
     </div>
   );
 

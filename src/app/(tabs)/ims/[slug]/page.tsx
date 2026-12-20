@@ -7,10 +7,12 @@ import { ArrowSquareOut } from "@phosphor-icons/react/ssr";
 import { BackLink } from "@/components/ui/ScreenHeader";
 import { WIDE, Body, EventRow, InfoRows, SectionLabel, StatusDot } from "@/components/ui/blocks";
 import { dayLabel } from "@/lib/dates";
-import { IMLEAGUES_URL, IMS, eventsByDate, getIm } from "@/lib/sample-data";
+import { IMLEAGUES_URL, IMS, eventsByDate, getIm } from "@/lib/data";
 
 export function generateStaticParams() {
-  return IMS.map((i) => ({ slug: i.slug }));
+  const ims = IMS.map((i) => ({ slug: i.slug }));
+  // The build needs at least one page; with no IMs yet this one is a 404.
+  return ims.length ? ims : [{ slug: "none" }];
 }
 
 export default async function ImPage({ params }: PageProps<"/ims/[slug]">) {
