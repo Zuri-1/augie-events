@@ -44,7 +44,7 @@ export function MeView() {
           />
         </div>
         <p className="relative -mt-1.5 text-meta text-soft lg:-mt-3 lg:text-base">
-          Class of {ME.classYear}, following {ME.following.length} clubs and IMs
+          Following {ME.following.length} clubs and IMs
         </p>
         <div className="relative">
           <HeaderTabs label="Your lists" tabs={TABS} active={tab} onSelect={setTab} />

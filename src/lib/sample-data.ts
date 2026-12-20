@@ -293,10 +293,9 @@ export const EVENTS: EventPost[] = [
   },
 ];
 
-/** The pretend signed-in student. */
+/** Everyone who opens the site is signed in as Sujay until real sign-in exists. */
 export const ME = {
-  name: "Alex Lindqvist",
-  classYear: 2028,
+  name: "Sujay Tuladhar",
   following: ["climbing-club", "rec-sports", "film-society"],
   saved: ["im-bowling-night", "first-timer-bouldering", "movie-night"],
   addedToCalendar: ["im-bowling-night", "3v3-signups-close"],
