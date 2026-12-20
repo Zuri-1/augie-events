@@ -5,7 +5,7 @@ through Gmail. Execs, IM Staff and the Director post; students like, save,
 follow and add events to Google Calendar. Sign-ups stay on IMLeagues (or the
 club's own form) and posts link out to them.
 
-Right now it runs on sample data in `src/lib/sample-data.ts`. Posts made with
+There is no database yet, so the lists in `src/lib/data.ts` are empty. Posts made with
 New post are kept in the browser they were made in until the database is set up.
 
 ## Running it
