@@ -134,7 +134,7 @@ export function FeedView() {
             {!searching && upcoming.length === 0 && (
               <p className="py-10 text-center text-slate">No upcoming events here. Follow a club or IM from Explore.</p>
             )}
-            <div className="flex flex-col gap-12 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-8 lg:gap-y-16">
+            <div className="flex flex-col gap-12 lg:gap-16 xl:grid xl:grid-cols-2 xl:items-start xl:gap-x-8">
               {upcoming.map((e) => (
                 <FeedPost key={e.id} event={e} justPosted={e.id === posted} />
               ))}
