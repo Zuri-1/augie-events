@@ -29,7 +29,7 @@ export function AdminView() {
         {reports.length > 0 && tab === "People" && (
           <div className="flex items-center gap-2.5 bg-alert-tint px-3.5 py-3 text-sm font-semibold text-alert">
             <span className="grow">
-              {reports.length} post was reported today
+              {reports.length === 1 ? "1 post was" : `${reports.length} posts were`} reported today
             </span>
             <button type="button" onClick={() => setTab("Reports")} className="underline">
               Review
@@ -68,7 +68,7 @@ export function AdminView() {
             <p className="text-meta text-slate">Press and hold Remove to take someone off.</p>
             <button
               type="button"
-              onClick={() => setNote("Adding people comes with sign-in. For now this is a preview.")}
+              onClick={() => setNote("Adding people needs sign-in, which isn't built yet.")}
               className="mt-3.5 flex items-center justify-center bg-ink py-3 text-[15px] font-semibold text-paper"
             >
               Add Exec or IM Staff
@@ -84,7 +84,7 @@ export function AdminView() {
         {tab === "Reports" && (
           <>
             <SectionLabel className="mt-1">Open reports ({reports.length})</SectionLabel>
-            {reports.length === 0 && <p className="py-3 text-slate">All clear.</p>}
+            {reports.length === 0 && <p className="py-3 text-slate">No open reports.</p>}
             {reports.map((r) => (
               <SlideAway
                 key={r.id}

@@ -75,10 +75,7 @@ export function MeView() {
         <aside className="flex flex-col lg:sticky lg:top-10">
         <div className="-mx-5 mt-4 flex flex-col gap-1.5 bg-ink px-5 py-4 text-paper lg:mx-0 lg:mt-0 lg:p-6">
           <h2 className="font-display text-xl font-bold uppercase">Run a club or IM?</h2>
-          <p className="text-sm text-soft">Ask the Director for Exec access to post events.</p>
-          <a href="#" className="text-sm font-semibold text-augie-gold">
-            Request access
-          </a>
+          <p className="text-sm text-soft">The Director gives Execs and IM Staff posting access. Ask them to add you.</p>
         </div>
 
         <div className="mt-auto flex items-center gap-3 pt-8">

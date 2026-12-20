@@ -140,7 +140,7 @@ export function FeedView() {
               </p>
             )}
             {!searching && upcoming.length === 0 && (
-              <p className="py-10 text-center text-slate">Nothing here yet. Follow a club or IM from Explore.</p>
+              <p className="py-10 text-center text-slate">No upcoming events here. Follow a club or IM from Explore.</p>
             )}
             <div className="flex flex-col gap-12 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-8 lg:gap-y-16">
               {upcoming.map((e) => (

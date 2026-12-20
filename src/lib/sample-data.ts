@@ -12,7 +12,7 @@ export type OrgType = "club" | "im";
 export type ImStatus = "open" | "live" | "done" | "soon";
 export type Role = "Exec" | "IM Staff" | "Director";
 
-export type Person = { name: string; initials: string; title: string };
+export type Person = { name: string; initials: string; title: string; email?: string };
 
 export type Org = {
   slug: string;

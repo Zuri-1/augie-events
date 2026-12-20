@@ -18,6 +18,8 @@ export default async function ClubPage({ params }: PageProps<"/clubs/[slug]">) {
   const club = getOrg(slug);
   if (!club || club.type !== "club") notFound();
   const events = eventsByDate().filter((e) => e.orgSlug === club.slug);
+  // Sample officers have no addresses, so the email buttons only show for real ones.
+  const officerEmails = club.officers.flatMap((p) => (p.email ? [p.email] : []));
 
   return (
     <>
@@ -31,12 +33,14 @@ export default async function ClubPage({ params }: PageProps<"/clubs/[slug]">) {
         </p>
         <div className="mt-1.5 flex gap-2.5 lg:max-w-md">
           <FollowButton initial={ME.following.includes(club.slug)} />
-          <a
-            href="#"
-            className="flex w-[140px] shrink-0 items-center justify-center border-2 border-paper py-2.5 text-[15px] font-semibold text-paper"
-          >
-            Email officers
-          </a>
+          {officerEmails.length > 0 && (
+            <a
+              href={`mailto:${officerEmails.join(",")}`}
+              className="flex w-[140px] shrink-0 items-center justify-center border-2 border-paper py-2.5 text-[15px] font-semibold text-paper"
+            >
+              Email officers
+            </a>
+          )}
         </div>
         </div>
       </header>
@@ -62,9 +66,11 @@ export default async function ClubPage({ params }: PageProps<"/clubs/[slug]">) {
               <div className="text-[15px] font-semibold">{p.name}</div>
               <div className="text-meta text-slate">{p.title}</div>
             </div>
-            <a href="#" aria-label={`Email ${p.name}`} className="flex size-11 items-center justify-center text-augie-navy">
-              <EnvelopeSimple size={22} aria-hidden />
-            </a>
+            {p.email && (
+              <a href={`mailto:${p.email}`} aria-label={`Email ${p.name}`} className="flex size-11 items-center justify-center text-augie-navy">
+                <EnvelopeSimple size={22} aria-hidden />
+              </a>
+            )}
           </div>
         ))}
         {club.instagram && <p className="mt-1 text-meta text-slate">{club.instagram} on Instagram</p>}

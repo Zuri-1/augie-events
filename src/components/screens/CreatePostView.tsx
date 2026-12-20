@@ -210,7 +210,7 @@ export function CreatePostView() {
                   <ImageSquare size={30} aria-hidden className="text-augie-gold" />
                   <span className="font-display text-lg font-bold uppercase">Upload the poster</span>
                   <span className="text-meta text-soft">
-                    JPG or PNG. No poster yet? We make a simple one from the title.
+                    JPG or PNG. No poster? The title stands in for one.
                   </span>
                 </button>
               )}
@@ -256,7 +256,7 @@ export function CreatePostView() {
                   className="w-full bg-mist p-3 text-body text-ink outline-none focus:ring-2 focus:ring-augie-navy"
                 />
               </Field>
-              <p className="text-meta font-semibold text-status-open">The Add to Google Calendar button is made for you.</p>
+              <p className="text-meta font-semibold text-status-open">Every post gets an Add to Google Calendar button.</p>
             </>
           )}
 

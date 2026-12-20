@@ -1,6 +1,6 @@
 # DESIGN.md — Augie Rec & Clubs (IM-first)
 
-Rules every AI tool and designer must follow for this app. If a rule here conflicts with a "default," this file wins.
+The design rules for this app. If a rule here conflicts with a default, this file wins.
 
 ## 1. Product in one line
 A phone-first app where Augustana students find clubs and intramurals, see what's open, ongoing or finished, and register. Only moderators post; students read, react, save and sign up.
@@ -23,7 +23,7 @@ Final look (Dec 18): **option D**, the Scoreboard + Poster mix. Dark ink bands w
 | `ink` | #002F6C | Augustana blue (PMS 288). Header band, bottom tab bar, poster blocks, primary buttons, body text |
 | `slate` | #4A5260 | Secondary text, meta info |
 | `soft` | #A9B0BC | Inactive tabs and secondary text on ink |
-| `augie-gold` | #FFDD00 | Big dates on posters, scores, deadline tags, active tab bar and underline, Follow / IMLeagues buttons on ink, selected calendar day |
+| `augie-gold` | #FFDD00 | Big dates on posters, deadline tags, active tab bar and underline, Follow / IMLeagues buttons on ink, selected calendar day |
 | `augie-navy` | #1D4F91 | Category labels on white (e.g. "CLUB · CLIMBING CLUB"), text links on white, role tags |
 | `status-open` | #115740 | "Open" status dot + word |
 | `status-live` | #0067B9 | "In season" status dot + word |
@@ -38,7 +38,7 @@ Rules:
 - No beige or cream backgrounds. No gradients except a scrim on real photos.
 
 ## 4. Typography
-- **Headlines:** Chakra Petch (SemiBold 600 / Bold 700), Google Fonts. Screen titles, poster titles (uppercase), event titles, big dates, scores, tab labels, club names.
+- **Headlines:** Chakra Petch (SemiBold 600 / Bold 700), Google Fonts. Screen titles, poster titles (uppercase), event titles, big dates, tab labels, club names.
 - **Body:** Archivo (Regular 400 / Medium 500 / SemiBold 600), Google Fonts. Times, places, buttons, labels, meta.
 - DIN 2014 (Adobe Fonts) is no longer the plan; it can't load on the web without an Adobe kit.
 - **Banned:** Inter, Fraunces, Poppins, Roboto, Barlow, system default serif/sans.
@@ -46,7 +46,7 @@ Rules:
 | Style | Font | Size / line height |
 |---|---|---|
 | Poster title | Chakra Petch Bold, uppercase | 40 / 42 |
-| Big date / score | Chakra Petch Bold | 40–44 / 1 |
+| Big date | Chakra Petch Bold | 40–44 / 1 |
 | Screen title | Chakra Petch Bold, uppercase | 28 / 32 |
 | Event title (list) | Chakra Petch SemiBold | 20 / 24 |
 | Category label | Archivo SemiBold, uppercase, +4% tracking, navy | 12 / 16 |
@@ -57,7 +57,7 @@ Rules:
 - Canvas: 390 × 844 (iPhone) and 1440 × 900 (desktop, left sidebar). 8px spacing grid; outer margin 20px on phones.
 - **Sharp edges everywhere: corner radius 0.** Only true circles stay round (status dots).
 - **Hierarchy comes from scale, weight and whitespace, not boxes.** Plain lists on `paper`; group with a `mist` band instead of a card.
-- **Blocks allowed:** the ink poster block (gold tag top-left, gold date column, uppercase title) and the ink score module. Max 2 block types per screen.
+- **Blocks allowed:** the ink poster block (gold tag top-left, gold date column, uppercase title). Max 2 block types per screen.
 - **No 1px borders** around sections, headers, lists or tab bars.
 - **Date column pattern:** day name, big number, month, stacked on the left of every event row.
 - **One primary action per screen.** Event posts always pair "Sign up on IMLeagues" (or RSVP) with "+ Calendar".
@@ -71,7 +71,6 @@ Rules:
 ## 7. Components (build these once, reuse everywhere)
 - `ListRow`: leading avatar/sport mark, title, meta, trailing status dot or chevron. No border; 16px vertical padding.
 - `StatusDot`: 8px dot + word (Open / Ongoing / Finished).
-- `ScoreModule`: ink background, team names in Chakra Petch, scores in gold.
 - `SegmentedTabs`: uppercase text tabs with a gold underline on ink (navy underline on white), not pill buttons.
 - `PosterBlock`: ink block, gold deadline tag, gold date column, uppercase Chakra Petch title.
 - `PrimaryButton` (ink fill, white text; gold fill on ink bands), `SecondaryButton` (white, 2px ink outline), `LinkOut` (navy text + external-link icon, for IMLeagues).

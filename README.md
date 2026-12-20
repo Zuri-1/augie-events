@@ -1,36 +1,28 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Augie Events
 
-## Getting Started
+One feed for Augustana's IM and club events, so students don't have to dig
+through Gmail. Execs, IM Staff and the Director post; students like, save,
+follow and add events to Google Calendar. Sign-ups stay on IMLeagues (or the
+club's own form) and posts link out to them.
 
-First, run the development server:
+Right now it runs on sample data in `src/lib/sample-data.ts`. Posts made with
+New post are kept in the browser they were made in until the database is set up.
+
+## Running it
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open http://localhost:3000. To try it on a phone, open
+`http://<your laptop's IP>:3000` on the same Wi-Fi.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Where things are
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `src/app/` – routes. `(tabs)` pages show the phone tab bar, `(focus)` pages use a back arrow.
+- `src/components/screens/` – the body of each screen.
+- `src/components/ui/` and `src/components/shell/` – shared pieces and the sidebar / tab bar.
+- `src/app/globals.css` – colors, fonts and type sizes.
+- `DESIGN.md` – the design rules.
+- `supabase/schema.sql` – the database plan (not run yet).

@@ -127,7 +127,9 @@ export function ExploreView() {
         {((tab === "IMs" && ims.length === 0) ||
           (tab === "Clubs" && clubs.length === 0) ||
           (tab === "Events" && events.length === 0)) && (
-          <p className="py-8 text-center text-slate">No matches for &ldquo;{q}&rdquo;</p>
+          <p className="py-8 text-center text-slate">
+            {q.trim() ? <>No matches for &ldquo;{q}&rdquo;</> : "Nothing posted yet."}
+          </p>
         )}
       </Body>
     </>
