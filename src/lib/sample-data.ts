@@ -54,7 +54,6 @@ export type EventPost = {
   signupBy?: string;
   signupUrl: string; // IMLeagues for IMs, the club's form for clubs
   signupLabel: string; // "Sign up on IMLeagues" or "RSVP"
-  featured?: boolean;
   likes: number;
   questions?: { from: string; text: string; staff?: boolean }[];
 };
@@ -189,7 +188,6 @@ export const EVENTS: EventPost[] = [
     signupBy: "2027-01-19T23:59",
     signupUrl: IMLEAGUES_URL,
     signupLabel: "Sign up on IMLeagues",
-    featured: true,
     likes: 41,
     questions: [
       { from: "Jada M.", text: "Can I sign up without a full team?" },
@@ -325,10 +323,12 @@ export const getEvent = (id: string) => EVENTS.find((e) => e.id === id);
 /** Events sorted soonest first. */
 export const eventsByDate = () => [...EVENTS].sort((a, b) => a.start.localeCompare(b.start));
 
-/** "Intramurals" for IM posts, or the club's name, e.g. "Climbing Club" */
-export function categoryLabel(e: EventPost) {
-  const org = getOrg(e.orgSlug);
+/** "Intramurals" for Rec Sports, or the club's name, e.g. "Climbing Club" */
+export function orgLabel(slug: string) {
+  const org = getOrg(slug);
   return org?.type === "im" ? "Intramurals" : (org?.name ?? "");
 }
+
+export const categoryLabel = (e: EventPost) => orgLabel(e.orgSlug);
 
 export const isIm = (e: EventPost) => getOrg(e.orgSlug)?.type === "im";

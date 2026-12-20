@@ -7,6 +7,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { MagnifyingGlass, X } from "@phosphor-icons/react/ssr";
+import { HEADER_ICON } from "./blocks";
 
 export function SearchExpand({
   value,
@@ -20,7 +21,6 @@ export function SearchExpand({
   const [open, setOpen] = useState(false);
   const input = useRef<HTMLInputElement>(null);
 
-  // Put the cursor in the field once it's open.
   useEffect(() => {
     if (open) input.current?.focus();
   }, [open]);
@@ -37,7 +37,7 @@ export function SearchExpand({
         aria-label="Search"
         aria-expanded={open}
         onClick={() => setOpen(true)}
-        className="flex size-11 shrink-0 items-center justify-center text-paper"
+        className={HEADER_ICON}
       >
         <MagnifyingGlass size={22} aria-hidden />
       </button>
@@ -70,7 +70,7 @@ export function SearchExpand({
           aria-label="Close search"
           tabIndex={open ? 0 : -1}
           onClick={close}
-          className="flex size-11 shrink-0 items-center justify-center text-paper"
+          className={HEADER_ICON}
         >
           <X size={22} aria-hidden />
         </button>

@@ -1,6 +1,6 @@
 "use client";
 
-// Me screen content. Client-side for the Saved / Upcoming / Following tabs.
+// Me: Saved / Upcoming / Following tabs.
 
 import { useState } from "react";
 import Image from "next/image";
@@ -8,7 +8,7 @@ import Link from "next/link";
 import { GearSix } from "@phosphor-icons/react/ssr";
 import { Menu } from "@/components/ui/Menu";
 import { HeaderTabs } from "@/components/ui/Tabs";
-import { WIDE, Body, EventRow, Mark } from "@/components/ui/blocks";
+import { WIDE, Body, EventRow, Mark, initials } from "@/components/ui/blocks";
 import { ME, SAMPLE_TODAY, eventsByDate, getEvent, getOrg } from "@/lib/sample-data";
 
 const TABS = ["Saved", "Upcoming", "Following"] as const;
@@ -63,7 +63,7 @@ export function MeView() {
               href={o.type === "im" ? "/explore" : `/clubs/${o.slug}`}
               className="flex items-center gap-3.5 py-3 text-ink"
             >
-              <Mark>{o.name.split(" ").map((w) => w[0]).join("").slice(0, 3)}</Mark>
+              <Mark>{initials(o.name)}</Mark>
               <div>
                 <div className="font-display text-[19px] font-bold">{o.name}</div>
                 <div className="text-meta text-slate">{o.category}</div>

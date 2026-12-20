@@ -1,23 +1,33 @@
 "use client";
 
-// Calendar screen content. Client-side so you can pick a day in the week
-// strip, move between weeks, and see "+ Add" flip to "Added".
+// Calendar: pick a day, move between weeks, and add events to Google Calendar.
 
 import { useState } from "react";
 import Link from "next/link";
 import { Funnel } from "@phosphor-icons/react/ssr";
 import { HeaderIconButton, ScreenHeader } from "@/components/ui/ScreenHeader";
 import { Body, SectionLabel } from "@/components/ui/blocks";
-import { dateColumn, dayKey, dayLabel, monthName, timeLabel, weekOf } from "@/lib/dates";
+import { addDays, dateColumn, dayKey, dayLabel, monthName, timeLabel, weekOf } from "@/lib/dates";
 import { googleCalendarUrl } from "@/lib/google-calendar";
-import { ME, SAMPLE_TODAY, getOrg } from "@/lib/sample-data";
+import { ME, SAMPLE_TODAY, getOrg, type EventPost } from "@/lib/sample-data";
 import { useAllEvents } from "@/lib/local-posts";
 
-// Shift a "YYYY-MM-DD" by n days.
-const shift = (iso: string, n: number) => {
-  const [y, m, d] = iso.split("-").map(Number);
-  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
-};
+/** "+ Add" opens Google Calendar, then reads "Added". */
+function AddLink({ event, added, onAdd }: { event: EventPost; added: boolean; onAdd: () => void }) {
+  if (added) return <span className="text-meta font-semibold whitespace-nowrap text-status-open">Added</span>;
+  return (
+    <a
+      href={googleCalendarUrl(event)}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={onAdd}
+      aria-label={`Add ${event.title} to Google Calendar`}
+      className="text-meta font-semibold whitespace-nowrap text-augie-navy"
+    >
+      + Add
+    </a>
+  );
+}
 
 export function CalendarView() {
   const [selected, setSelected] = useState(SAMPLE_TODAY);
@@ -25,11 +35,10 @@ export function CalendarView() {
   const [added, setAdded] = useState<string[]>(ME.addedToCalendar);
 
   const week = weekOf(selected);
-  const everything = useAllEvents(); // sample events plus posts made in this browser
-  const all = everything.filter(
+  const all = useAllEvents().filter(
     (e) => !mineOnly || added.includes(e.id) || ME.following.includes(e.orgSlug),
   );
-  // Show the picked day and the rest of its week.
+  // Phone list: the picked day and the rest of its week.
   const days = week.filter((d) => d >= selected);
 
   return (
@@ -69,10 +78,10 @@ export function CalendarView() {
           <span className="font-display text-lg font-semibold text-soft uppercase">
             Week of {dayLabel(week[0])}
           </span>
-          <button type="button" onClick={() => setSelected(shift(week[0], -7))} className="text-sm font-semibold text-paper underline">
+          <button type="button" onClick={() => setSelected(addDays(week[0], -7))} className="text-sm font-semibold text-paper underline">
             Last week
           </button>
-          <button type="button" onClick={() => setSelected(shift(week[0], 7))} className="text-sm font-semibold text-paper underline">
+          <button type="button" onClick={() => setSelected(addDays(week[0], 7))} className="text-sm font-semibold text-paper underline">
             Next week
           </button>
         </div>
@@ -102,20 +111,7 @@ export function CalendarView() {
                         {e.title}
                       </Link>
                       <span className="text-meta text-slate">{e.location}</span>
-                      {added.includes(e.id) ? (
-                        <span className="text-meta font-semibold text-status-open">Added</span>
-                      ) : (
-                        <a
-                          href={googleCalendarUrl(e)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={() => setAdded([...added, e.id])}
-                          aria-label={`Add ${e.title} to Google Calendar`}
-                          className="text-meta font-semibold text-augie-navy"
-                        >
-                          + Add
-                        </a>
-                      )}
+                      <AddLink event={e} added={added.includes(e.id)} onAdd={() => setAdded([...added, e.id])} />
                     </div>
                   ))}
                 </div>
@@ -126,51 +122,37 @@ export function CalendarView() {
 
         {/* Phone: the picked day and the rest of its week, as a list */}
         <div className="lg:hidden">
-        {days.map((d) => {
-          const list = all.filter((e) => dayKey(e.start) === d);
-          return (
-            <section key={d} className="mt-2.5 first:mt-0">
-              <SectionLabel>
-                {d === SAMPLE_TODAY && <span className="mr-2 text-ink">Today</span>}
-                {dayLabel(d)}
-              </SectionLabel>
-              {list.length === 0 && <p className="py-2.5 text-meta text-slate">Nothing posted</p>}
-              {list.map((e) => (
-                <div key={e.id} className="flex items-start gap-3.5 py-2.5">
-                  <div className="w-16 shrink-0 font-display text-base font-bold">{timeLabel(e.start, true)}</div>
-                  <Link href={`/events/${e.id}`} className="grow text-ink">
-                    <div className="font-display text-lg font-bold">{e.title}</div>
-                    <div className="text-meta text-slate">
-                      {e.location}, {getOrg(e.orgSlug)?.type === "im" ? "IM" : getOrg(e.orgSlug)?.name}
-                    </div>
-                  </Link>
-                  {added.includes(e.id) ? (
-                    <span className="text-meta font-semibold whitespace-nowrap text-status-open">Added</span>
-                  ) : (
-                    <a
-                      href={googleCalendarUrl(e)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => setAdded([...added, e.id])}
-                      aria-label={`Add ${e.title} to Google Calendar`}
-                      className="text-meta font-semibold whitespace-nowrap text-augie-navy"
-                    >
-                      + Add
-                    </a>
-                  )}
-                </div>
-              ))}
-            </section>
-          );
-        })}
-
+          {days.map((d) => {
+            const list = all.filter((e) => dayKey(e.start) === d);
+            return (
+              <section key={d} className="mt-2.5 first:mt-0">
+                <SectionLabel>
+                  {d === SAMPLE_TODAY && <span className="mr-2 text-ink">Today</span>}
+                  {dayLabel(d)}
+                </SectionLabel>
+                {list.length === 0 && <p className="py-2.5 text-meta text-slate">Nothing posted</p>}
+                {list.map((e) => (
+                  <div key={e.id} className="flex items-start gap-3.5 py-2.5">
+                    <div className="w-16 shrink-0 font-display text-base font-bold">{timeLabel(e.start, true)}</div>
+                    <Link href={`/events/${e.id}`} className="grow text-ink">
+                      <div className="font-display text-lg font-bold">{e.title}</div>
+                      <div className="text-meta text-slate">
+                        {e.location}, {getOrg(e.orgSlug)?.type === "im" ? "IM" : getOrg(e.orgSlug)?.name}
+                      </div>
+                    </Link>
+                    <AddLink event={e} added={added.includes(e.id)} onAdd={() => setAdded([...added, e.id])} />
+                  </div>
+                ))}
+              </section>
+            );
+          })}
         </div>
 
         <div className="mt-4 flex justify-between text-sm font-semibold lg:hidden">
-          <button type="button" onClick={() => setSelected(shift(week[0], -7))} className="py-2 text-augie-navy">
+          <button type="button" onClick={() => setSelected(addDays(week[0], -7))} className="py-2 text-augie-navy">
             Last week
           </button>
-          <button type="button" onClick={() => setSelected(shift(week[0], 7))} className="py-2 text-augie-navy">
+          <button type="button" onClick={() => setSelected(addDays(week[0], 7))} className="py-2 text-augie-navy">
             Next week
           </button>
         </div>

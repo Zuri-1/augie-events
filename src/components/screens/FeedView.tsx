@@ -1,14 +1,13 @@
 "use client";
 
-// Feed screen content. Client-side because the All / IMs / Clubs / Following
-// tabs filter the list as you tap them.
+// Feed: All / IMs / Clubs / Following tabs and search filter the posts.
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { HeaderTabs } from "@/components/ui/Tabs";
 import { SearchExpand } from "@/components/ui/SearchExpand";
-import { Body, DateColumn, EventActions, PosterArt, SectionLabel } from "@/components/ui/blocks";
+import { Body, EventActions, EventSummary, PosterArt, SectionLabel } from "@/components/ui/blocks";
 import { ReactBar } from "@/components/ui/interactive";
 import { clearJustPosted, getJustPosted, isLocalPost, useAllEvents } from "@/lib/local-posts";
 import { relativeDay, timeLabel, weekdayShort, daysBetween } from "@/lib/dates";
@@ -60,15 +59,8 @@ function FeedPost({ event: e, justPosted = false }: { event: EventPost; justPost
           database is set up.
         </p>
       )}
-      <Link href={`/events/${e.id}`} className="flex gap-4 text-ink">
-        <DateColumn iso={e.start} />
-        <div className="flex min-w-0 grow flex-col justify-center gap-[3px]">
-          <div className="font-display text-meta font-semibold text-augie-navy uppercase">{categoryLabel(e)}</div>
-          <h2 className="font-display text-[21px] leading-6 font-bold">{e.title}</h2>
-          <div className="text-meta text-slate">
-            {timeLabel(e.start)}, {e.location}
-          </div>
-        </div>
+      <Link href={`/events/${e.id}`} className="text-ink">
+        <EventSummary start={e.start} kicker={categoryLabel(e)} title={e.title} location={e.location} heading />
       </Link>
       {/* Full width on phones, like a poster on a wall. */}
       <Link href={`/events/${e.id}`} aria-label={`Open ${e.title}`} className="-mx-5 lg:mx-0">

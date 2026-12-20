@@ -8,6 +8,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { HEADER_ICON } from "./blocks";
 
 export type MenuItem = { label: string; href: string; tone?: "alert" };
 
@@ -64,7 +65,7 @@ export function Menu({
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className="flex size-11 shrink-0 items-center justify-center text-paper"
+        className={HEADER_ICON}
       >
         {icon}
       </button>

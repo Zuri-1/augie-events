@@ -1,14 +1,13 @@
 "use client";
 
-// Explore screen content. Client-side for the IMs / Clubs / Events tabs and
-// the search box, which filter as you type.
+// Explore: IMs / Clubs / Events tabs and a search box that filters as you type.
 
 import { useState } from "react";
 import Link from "next/link";
 import { MagnifyingGlass } from "@phosphor-icons/react/ssr";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { HeaderTabs } from "@/components/ui/Tabs";
-import { Body, EventRow, Mark, PosterBlock, SectionLabel, StatusDot } from "@/components/ui/blocks";
+import { Body, EventRow, Mark, PosterBlock, SectionLabel, StatusDot, initials } from "@/components/ui/blocks";
 import { dayLabel, weekdayShort } from "@/lib/dates";
 import { IMS, ORGS, SAMPLE_TODAY, eventsByDate } from "@/lib/sample-data";
 
@@ -63,7 +62,6 @@ export function ExploreView() {
             {featured && !q && (
               <Link href={`/ims/${featured.slug}`} className="mt-2.5 lg:sticky lg:top-10 lg:mt-0" aria-label={featured.name}>
                 <PosterBlock
-                  size="md"
                   event={{ start: featured.signupBy!, posterTitle: splitTitle(featured.name) }}
                   tag={`Sign-ups close ${weekdayShort(featured.signupBy!)}`}
                   kicker="Intramurals"
@@ -91,24 +89,17 @@ export function ExploreView() {
           <>
             <SectionLabel className="mt-3.5 lg:mt-0">All clubs</SectionLabel>
             <div className="flex flex-col lg:grid lg:grid-cols-2 lg:gap-x-12">
-            {clubs.map((c) => (
-              <Link key={c.slug} href={`/clubs/${c.slug}`} className="flex items-center gap-3.5 py-3 text-ink hover:bg-mist lg:-mx-3 lg:px-3">
-                <Mark>
-                  {c.name
-                    .split(" ")
-                    .filter((w) => w !== "and")
-                    .map((w) => w[0])
-                    .join("")
-                    .slice(0, 3)}
-                </Mark>
-                <div className="grow">
-                  <div className="font-display text-[19px] font-bold">{c.name}</div>
-                  <div className="text-meta text-slate">
-                    {c.category}, {c.members} members
+              {clubs.map((c) => (
+                <Link key={c.slug} href={`/clubs/${c.slug}`} className="flex items-center gap-3.5 py-3 text-ink hover:bg-mist lg:-mx-3 lg:px-3">
+                  <Mark>{initials(c.name)}</Mark>
+                  <div className="grow">
+                    <div className="font-display text-[19px] font-bold">{c.name}</div>
+                    <div className="text-meta text-slate">
+                      {c.category}, {c.members} members
+                    </div>
                   </div>
-                </div>
-              </Link>
-            ))}
+                </Link>
+              ))}
             </div>
           </>
         )}

@@ -1,5 +1,5 @@
-// Shared building blocks from DESIGN.md §7. Build once, reuse everywhere.
-// None of these need the browser, so they work on server and client pages.
+// Shared pieces from DESIGN.md §7. None need the browser, so server and
+// client screens can both use them.
 
 import Link from "next/link";
 import { ArrowSquareOut } from "@phosphor-icons/react/ssr";
@@ -11,61 +11,52 @@ import { categoryLabel, type EventPost, type ImStatus } from "@/lib/sample-data"
    On laptops every screen lines up on one 1200px column next to the sidebar. */
 export const WIDE = "mx-auto w-full max-w-[1200px]";
 
-/* ---------- PosterBlock: ink block, gold tag, gold date column, uppercase title ---------- */
+/** Shared look for the 44px icon buttons in the ink header. */
+export const HEADER_ICON = "flex size-11 shrink-0 items-center justify-center text-paper";
 
-// Sizes: "md" (lists), "lg" (phone feed), "hero" (lg on phones, big on laptops)
-const POSTER_SIZES = {
-  md: { box: "h-[184px]", title: "text-poster", date: "text-[46px] leading-[46px]", col: "w-[68px] pl-4 pb-[18px]", text: "pb-[18px] pr-4" },
-  lg: { box: "h-[214px]", title: "text-[44px] leading-[44px]", date: "text-[46px] leading-[46px]", col: "w-[68px] pl-4 pb-[18px]", text: "pb-[18px] pr-4" },
-  hero: {
-    box: "h-[214px] lg:h-[360px]",
-    title: "text-[44px] leading-[44px] lg:text-[84px] lg:leading-[80px]",
-    date: "text-[46px] leading-[46px] lg:text-[88px] lg:leading-[84px]",
-    col: "w-[68px] pl-4 pb-[18px] lg:w-[132px] lg:pl-8 lg:pb-8",
-    text: "pb-[18px] pr-4 lg:pb-8 lg:pr-8",
-  },
-} as const;
+/** "Ski and Snowboard Club" → "SSC", for the square marks. */
+export const initials = (name: string) =>
+  name
+    .split(" ")
+    .filter((w) => w !== "and")
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 3);
+
+/* ---------- PosterBlock: ink block, gold tag, gold date column, uppercase title ---------- */
 
 export function PosterBlock({
   event,
   tag,
   kicker,
   meta,
-  size = "lg",
 }: {
   event: Pick<EventPost, "start" | "posterTitle">;
-  tag?: string; // gold tag top-left, e.g. "Sign-ups close Tue"
-  kicker: string; // small label above the title, e.g. "Intramurals"
-  meta: string; // line under the title
-  size?: keyof typeof POSTER_SIZES;
+  tag?: string; // e.g. "Sign-ups close Tue"
+  kicker: string; // e.g. "Intramurals"
+  meta: string;
 }) {
   const d = dateColumn(event.start);
-  const z = POSTER_SIZES[size];
-  const big = size === "hero";
   return (
-    <div className={`relative flex bg-ink text-paper ${z.box}`}>
+    <div className="relative flex h-[184px] bg-ink text-paper">
       {tag && (
-        <div
-          className={`absolute top-0 left-0 bg-augie-gold px-2.5 py-1 font-display text-sm font-bold text-ink uppercase ${
-            big ? "lg:px-4 lg:py-2 lg:text-lg" : ""
-          }`}
-        >
+        <div className="absolute top-0 left-0 bg-augie-gold px-2.5 py-1 font-display text-sm font-bold text-ink uppercase">
           {tag}
         </div>
       )}
-      <div className={`shrink-0 self-end font-display ${z.col}`}>
-        <div className={`text-meta font-semibold text-soft ${big ? "lg:text-lg" : ""}`}>{d.day}</div>
-        <div className={`font-bold text-augie-gold ${z.date}`}>{d.num}</div>
-        <div className={`text-meta font-semibold text-soft ${big ? "lg:text-lg" : ""}`}>{d.month}</div>
+      <div className="w-[68px] shrink-0 self-end pb-[18px] pl-4 font-display">
+        <div className="text-meta font-semibold text-soft">{d.day}</div>
+        <div className="text-[46px] leading-[46px] font-bold text-augie-gold">{d.num}</div>
+        <div className="text-meta font-semibold text-soft">{d.month}</div>
       </div>
-      <div className={`flex min-w-0 flex-col gap-1 self-end pl-1.5 ${z.text}`}>
-        <div className={`text-label font-semibold text-soft uppercase ${big ? "lg:text-sm" : ""}`}>{kicker}</div>
-        <div className={`font-display font-bold uppercase ${z.title}`}>
+      <div className="flex min-w-0 flex-col gap-1 self-end pr-4 pb-[18px] pl-1.5">
+        <div className="text-label font-semibold text-soft uppercase">{kicker}</div>
+        <div className="font-display text-poster font-bold uppercase">
           {event.posterTitle[0]}
           <br />
           {event.posterTitle[1]}
         </div>
-        <div className={`text-meta text-mute ${big ? "lg:mt-1 lg:text-base" : ""}`}>{meta}</div>
+        <div className="text-meta text-mute">{meta}</div>
       </div>
     </div>
   );
@@ -129,19 +120,44 @@ export function DateColumn({ iso }: { iso: string }) {
   );
 }
 
-export function EventRow({ event, kicker }: { event: EventPost; kicker?: string }) {
+/** Date column, then who posted, the title, and time and place. */
+export function EventSummary({
+  start,
+  kicker,
+  title,
+  location,
+  heading = false,
+}: {
+  start: string;
+  kicker: string;
+  title: string;
+  location: string;
+  heading?: boolean; // the feed uses the title as each post's heading
+}) {
+  const Title = heading ? "h2" : "div";
   return (
-    <Link href={`/events/${event.id}`} className="flex gap-4 py-3 text-ink">
-      <DateColumn iso={event.start} />
-      <div className="flex grow flex-col justify-center gap-[3px]">
-        <div className="font-display text-meta font-semibold text-augie-navy uppercase">
-          {kicker ?? categoryLabel(event)}
-        </div>
-        <div className="font-display text-[21px] leading-6 font-bold">{event.title}</div>
+    <div className="flex gap-4">
+      <DateColumn iso={start} />
+      <div className="flex min-w-0 grow flex-col justify-center gap-[3px]">
+        <div className="font-display text-meta font-semibold text-augie-navy uppercase">{kicker}</div>
+        <Title className="font-display text-[21px] leading-6 font-bold">{title}</Title>
         <div className="text-meta text-slate">
-          {timeLabel(event.start)}, {event.location}
+          {timeLabel(start)}, {location}
         </div>
       </div>
+    </div>
+  );
+}
+
+export function EventRow({ event, kicker }: { event: EventPost; kicker?: string }) {
+  return (
+    <Link href={`/events/${event.id}`} className="py-3 text-ink">
+      <EventSummary
+        start={event.start}
+        kicker={kicker ?? categoryLabel(event)}
+        title={event.title}
+        location={event.location}
+      />
     </Link>
   );
 }
@@ -151,18 +167,17 @@ export function EventRow({ event, kicker }: { event: EventPost; kicker?: string 
 export function EventActions({ event }: { event: EventPost }) {
   return (
     <div className="flex gap-2.5">
-      {/* A post without a sign-up link just gets the calendar button. */}
       {event.signupUrl && (
-      <a
-        href={event.signupUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="flex flex-1 items-center justify-center gap-1.5 bg-ink py-3 text-[15px] font-semibold text-paper hover:bg-augie-navy lg:py-4 lg:text-base"
-      >
-        {event.signupLabel}
-        <ArrowSquareOut size={16} aria-hidden />
-        <span className="sr-only">(opens in a new tab)</span>
-      </a>
+        <a
+          href={event.signupUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex flex-1 items-center justify-center gap-1.5 bg-ink py-3 text-[15px] font-semibold text-paper hover:bg-augie-navy lg:py-4 lg:text-base"
+        >
+          {event.signupLabel}
+          <ArrowSquareOut size={16} aria-hidden />
+          <span className="sr-only">(opens in a new tab)</span>
+        </a>
       )}
       <a
         href={googleCalendarUrl(event)}

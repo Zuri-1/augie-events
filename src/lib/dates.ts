@@ -69,14 +69,23 @@ export function relativeDay(today: string, iso: string) {
   return weekdayShort(iso);
 }
 
+/** "2027-01-14" moved by n days. */
+export function addDays(iso: string, n: number) {
+  const p = parts(iso);
+  return new Date(Date.UTC(p.y, p.m - 1, p.d + n)).toISOString().slice(0, 10);
+}
+
+/** "2027-01-21T20:00" moved by n hours, same format. */
+export function addHours(iso: string, n: number) {
+  const p = parts(iso);
+  return new Date(Date.UTC(p.y, p.m - 1, p.d, p.hh + n, p.mm)).toISOString().slice(0, 16);
+}
+
 /** The 7 days (Mon-Sun) of the week that holds `iso`, as "YYYY-MM-DD". */
 export function weekOf(iso: string) {
   const p = parts(iso);
   const mondayOffset = (p.weekday + 6) % 7;
-  return Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(Date.UTC(p.y, p.m - 1, p.d - mondayOffset + i));
-    return d.toISOString().slice(0, 10);
-  });
+  return Array.from({ length: 7 }, (_, i) => addDays(iso, i - mondayOffset));
 }
 
 /** Full month name, "January" */

@@ -9,10 +9,10 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ImageSquare } from "@phosphor-icons/react/ssr";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
-import { Body, DateColumn, PosterArt } from "@/components/ui/blocks";
-import { timeLabel } from "@/lib/dates";
+import { Body, EventSummary, PosterArt, WIDE } from "@/components/ui/blocks";
+import { addHours } from "@/lib/dates";
 import { addLocalPost, markJustPosted } from "@/lib/local-posts";
-import { ORGS, type EventPost } from "@/lib/sample-data";
+import { ORGS, orgLabel, type EventPost } from "@/lib/sample-data";
 
 const INPUT = "h-[46px] w-full bg-mist px-3 text-body text-ink outline-none focus:ring-2 focus:ring-augie-navy";
 
@@ -56,24 +56,11 @@ async function shrinkImage(file: File): Promise<string> {
   }
 }
 
-/** "2027-01-21T20:00" plus 2 hours, for the calendar end time. */
-function twoHoursLater(start: string) {
-  const [d, t] = start.split("T");
-  const [y, m, day] = d.split("-").map(Number);
-  const [hh, mm] = t.split(":").map(Number);
-  return new Date(Date.UTC(y, m - 1, day, hh + 2, mm)).toISOString().slice(0, 16);
-}
-
 function splitTitle(title: string): [string, string] {
   const words = title.trim().split(/\s+/);
   const mid = Math.ceil(words.length / 2);
   return [words.slice(0, mid).join(" "), words.slice(mid).join(" ")];
 }
-
-const groupLabel = (slug: string) => {
-  const org = ORGS.find((o) => o.slug === slug);
-  return org?.type === "im" ? "Intramurals" : (org?.name ?? "");
-};
 
 export function CreatePostView() {
   const router = useRouter();
@@ -122,7 +109,7 @@ export function CreatePostView() {
       poster,
       orgSlug: group,
       start: `${date}T${time}`,
-      end: twoHoursLater(`${date}T${time}`),
+      end: addHours(`${date}T${time}`, 2),
       location: place.trim(),
       blurb: details.trim(),
       signupUrl: link.trim(),
@@ -137,23 +124,14 @@ export function CreatePostView() {
   // The post exactly as it will look in the feed.
   const feedPreview = (
     <div className="flex flex-col gap-3">
-      <div className="flex gap-4">
-        <DateColumn iso={start} />
-        <div className="flex min-w-0 flex-col justify-center gap-[3px]">
-          <div className="font-display text-meta font-semibold text-augie-navy uppercase">{groupLabel(group)}</div>
-          <div className="font-display text-[21px] leading-6 font-bold">{draft.title}</div>
-          <div className="text-meta text-slate">
-            {timeLabel(start)}, {place || "Place"}
-          </div>
-        </div>
-      </div>
-      <PosterArt event={draft} kicker={groupLabel(group)} />
+      <EventSummary start={start} kicker={orgLabel(group)} title={draft.title} location={place || "Place"} />
+      <PosterArt event={draft} kicker={orgLabel(group)} />
     </div>
   );
 
   return (
     <>
-      <ScreenHeader title="New post" backHref="/feed" sub={`Posting for ${groupLabel(group)}`} />
+      <ScreenHeader title="New post" backHref="/feed" sub={`Posting for ${orgLabel(group)}`} />
       <Body className="gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)] lg:items-start lg:gap-16">
         {/* Laptop: the feed preview is always visible on the right. */}
         <div className="hidden lg:sticky lg:top-10 lg:order-2 lg:flex lg:flex-col lg:gap-3">
@@ -166,7 +144,6 @@ export function CreatePostView() {
             feedPreview
           ) : (
             <>
-              {/* 1. The poster */}
               <input
                 ref={fileInput}
                 type="file"
@@ -215,7 +192,6 @@ export function CreatePostView() {
                 </button>
               )}
 
-              {/* 2. The few facts that build the date rows */}
               <Field id="t" label="Title">
                 <input id="t" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="3v3 Basketball tip-off" className={INPUT} />
               </Field>
@@ -268,9 +244,8 @@ export function CreatePostView() {
         </div>
       </Body>
 
-      {/* One primary action, full width at the bottom (DESIGN.md §5). */}
       <div className="sticky bottom-0 shrink-0 bg-paper px-5 pt-3.5 pb-[calc(26px+env(safe-area-inset-bottom))] lg:px-10">
-        <div className="mx-auto flex w-full max-w-[1200px] gap-2.5 lg:pb-4">
+        <div className={`${WIDE} flex gap-2.5 lg:pb-4`}>
           <button
             type="button"
             aria-pressed={preview}
