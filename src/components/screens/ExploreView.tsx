@@ -66,7 +66,7 @@ export function ExploreView() {
                   size="md"
                   event={{ start: featured.signupBy!, posterTitle: splitTitle(featured.name) }}
                   tag={`Sign-ups close ${weekdayShort(featured.signupBy!)}`}
-                  kicker="Featured IM"
+                  kicker="Intramurals"
                   meta={`Starts ${featured.season.split(" - ")[0]}, teams of ${featured.teams.replace(" players", "").replace(" to ", "-")}`}
                 />
               </Link>

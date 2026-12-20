@@ -6,13 +6,13 @@
     <rect x="20" y="30" width="30" height="40"/><rect x="20" y="130" width="30" height="40"/><rect x="20" y="230" width="30" height="40"/><rect x="20" y="330" width="30" height="40"/><rect x="20" y="430" width="30" height="40"/><rect x="20" y="530" width="30" height="40"/><rect x="20" y="630" width="30" height="40"/><rect x="20" y="730" width="30" height="40"/><rect x="20" y="830" width="30" height="40"/><rect x="20" y="930" width="30" height="40"/>
     <rect x="750" y="30" width="30" height="40"/><rect x="750" y="130" width="30" height="40"/><rect x="750" y="230" width="30" height="40"/><rect x="750" y="330" width="30" height="40"/><rect x="750" y="430" width="30" height="40"/><rect x="750" y="530" width="30" height="40"/><rect x="750" y="630" width="30" height="40"/><rect x="750" y="730" width="30" height="40"/><rect x="750" y="830" width="30" height="40"/><rect x="750" y="930" width="30" height="40"/>
   </g>
-  <path d="M400 120 L250 560 L550 560 Z" fill="#f2f0ea" opacity=".08"/>
-  <circle cx="400" cy="120" r="34" fill="#f2f0ea"/>
+  <path d="M400 120 L250 560 L550 560 Z" fill="#ffffff" opacity=".08"/>
+  <circle cx="400" cy="120" r="34" fill="#ffffff"/>
   <g font-family="'Arial Black','Helvetica Neue',Helvetica,sans-serif" font-weight="900" text-anchor="middle">
     <text x="400" y="690" font-size="150" fill="#c8102e" letter-spacing="-4">MOVIE</text>
-    <text x="400" y="820" font-size="150" fill="#f2f0ea" letter-spacing="-4">NIGHT</text>
+    <text x="400" y="820" font-size="150" fill="#ffffff" letter-spacing="-4">NIGHT</text>
   </g>
-  <g font-family="Helvetica,Arial,sans-serif" font-weight="700" text-anchor="middle" fill="#f2f0ea">
+  <g font-family="Helvetica,Arial,sans-serif" font-weight="700" text-anchor="middle" fill="#ffffff">
     <text x="400" y="890" font-size="30">SATURDAY JAN 16   7 PM</text>
     <text x="400" y="935" font-size="24" fill="#9aa0aa">CAMPUS AUDITORIUM   FREE POPCORN IF YOU'RE EARLY</text>
   </g>

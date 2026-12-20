@@ -46,7 +46,7 @@ export function EventDetail({ event, extra }: { event: EventPost; extra?: React.
             {event.questions.map((q, i) => (
               <p
                 key={i}
-                className={`text-sm ${q.staff ? "pl-3.5 shadow-[inset_3px_0_0_var(--color-augie-gold)]" : ""}`}
+                className={`text-sm ${q.staff ? "border-l-[3px] border-augie-gold pl-3" : ""}`}
               >
                 <b className="font-semibold">{q.from}</b> {q.text}
               </p>

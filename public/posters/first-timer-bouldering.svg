@@ -4,7 +4,7 @@
   <g>
     <circle cx="180" cy="560" r="22" fill="#2f9e6e"/>
     <path d="M300 470 l34 -14 l10 30 l-30 12 z" fill="#c8102e"/>
-    <circle cx="420" cy="520" r="18" fill="#f2f0ea"/>
+    <circle cx="420" cy="520" r="18" fill="#ffffff"/>
     <path d="M540 380 l40 0 l-10 30 l-26 0 z" fill="#2f6fd6"/>
     <circle cx="660" cy="300" r="24" fill="#c8102e"/>
     <circle cx="720" cy="440" r="16" fill="#ffdd00"/>
@@ -17,7 +17,7 @@
   </g>
   <g font-family="'Arial Black','Helvetica Neue',Helvetica,sans-serif" font-weight="900" fill="#ffdd00">
     <text x="56" y="840" font-size="104" letter-spacing="-3">BOULDER</text>
-    <text x="56" y="920" font-size="56" fill="#f2f0ea">WITH US</text>
+    <text x="56" y="920" font-size="56" fill="#ffffff">WITH US</text>
   </g>
-  <text x="56" y="968" font-family="Helvetica,Arial,sans-serif" font-weight="700" font-size="24" fill="#f2f0ea">FRI JAN 15   6:30 PM   REC CENTER WALL</text>
+  <text x="56" y="968" font-family="Helvetica,Arial,sans-serif" font-weight="700" font-size="24" fill="#ffffff">FRI JAN 15   6:30 PM   REC CENTER WALL</text>
 </svg>

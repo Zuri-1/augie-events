@@ -71,7 +71,7 @@ export function Menu({
       <div
         role="menu"
         aria-label={label}
-        className={`absolute z-20 w-60 bg-paper py-2 text-ink shadow-[0_12px_32px_rgba(20,23,28,0.28)] transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.2,0.9,0.3,1)] ${
+        className={`absolute z-20 w-60 border-2 border-ink bg-paper py-2 text-ink transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.2,0.9,0.3,1)] ${
           place.right ? "right-0" : "left-0"
         } ${place.up ? "bottom-full mb-1" : "top-full mt-1"} ${open ? "visible" : "invisible"}`}
         style={{

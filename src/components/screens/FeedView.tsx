@@ -4,7 +4,6 @@
 // tabs filter the list as you tap them.
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { HeaderTabs } from "@/components/ui/Tabs";
@@ -173,13 +172,6 @@ export function FeedView() {
                 Open the calendar
               </Link>
             </section>
-
-            <div className="flex items-center gap-3 bg-mist p-4">
-              <Image src="/brand/seal-navy.png" alt="Augustana College seal" width={48} height={48} />
-              <p className="text-meta text-slate">
-                Every IM and club event at Augustana, in one feed.
-              </p>
-            </div>
           </aside>
         </div>
       </Body>
