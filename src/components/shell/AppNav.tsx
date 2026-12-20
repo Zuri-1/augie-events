@@ -1,10 +1,7 @@
 "use client";
 
-// The app's navigation: the phone bottom tab bar and the desktop sidebar links.
-// It runs in the browser ("use client") because it reads the current URL to
-// highlight the page you're on.
-// Option D look: ink background, uppercase Chakra Petch labels,
-// active = white label + gold bar; inactive = soft gray.
+// Phone tab bar and desktop sidebar links. Client-side because they read the
+// current URL to highlight the page you're on.
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";

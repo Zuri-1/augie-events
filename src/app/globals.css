@@ -1,15 +1,8 @@
 @import "tailwindcss";
 
-/*
-  Theme settings from DESIGN.md (option D: Scoreboard + Poster).
-  Tailwind v4 keeps theme settings here in CSS (there is no tailwind.config file).
-  Each token becomes class names, e.g. --color-ink → bg-ink / text-ink,
-  --text-title → text-title.
-*/
+/* Tokens from DESIGN.md. Each one becomes classes: --color-ink → bg-ink, text-ink. */
 @theme {
-  /* ---- Colors (DESIGN.md §3) ----
-     `--color-*: initial` removes Tailwind's built-in palette (blue-500, etc.),
-     so components can only use these tokens, never raw colors. */
+  /* Tailwind's own palette is removed so only these colors exist. */
   --color-*: initial;
   --color-paper: #ffffff; /* main background */
   --color-mist: #f1f3f6; /* groups content, input fields, alert strip */
@@ -26,17 +19,13 @@
   --color-alert: #9e2a2b; /* deadlines, reports, destructive actions */
   --color-alert-tint: #fbeaea; /* background behind an alert message */
 
-  /* ---- Fonts (DESIGN.md §4) ----
-     font-display = Chakra Petch (headlines), font-sans = Archivo (body) */
+  /* font-display = Chakra Petch (headlines), font-sans = Archivo (body) */
   --font-*: initial;
   --font-sans: var(--font-archivo), sans-serif;
   --font-display: var(--font-chakra), sans-serif;
 
-  /* ---- Text styles (DESIGN.md §4 table) ---- */
   --text-poster: 40px; /* poster title */
   --text-poster--line-height: 42px;
-  --text-date: 44px; /* big date / score */
-  --text-date--line-height: 1;
   --text-title: 28px; /* screen title */
   --text-title--line-height: 32px;
   --text-event: 20px; /* event title in lists */
@@ -49,8 +38,7 @@
   --text-meta: 13px;
   --text-meta--line-height: 18px;
 
-  /* ---- Corners (DESIGN.md §5): radius 0 everywhere ----
-     `rounded-full` still makes true circles (status dots). */
+  /* Square corners everywhere. rounded-full still makes the status dots. */
   --radius: 0;
   --radius-xs: 0;
   --radius-sm: 0;
@@ -62,7 +50,6 @@
   --radius-4xl: 0;
 }
 
-/* Base page styles: paper background, ink Archivo body text. */
 @layer base {
   html {
     background-color: var(--color-paper);
@@ -81,12 +68,9 @@
   }
 }
 
-/* ---------- Motion ----------
-   Small, quick movements that confirm a tap. Everything here turns off when
-   the device asks for reduced motion (Settings > Accessibility). */
+/* Motion. All of it switches off under reduced motion (bottom of the file). */
 @layer components {
-  /* Toggle squash: a toggle button flattens a little while pressed, then
-     springs back. Used on Like, Save and Follow. */
+  /* Like, Save and Follow flatten a little while pressed, then spring back. */
   .squash {
     transition: transform 160ms cubic-bezier(0.3, 1.6, 0.5, 1);
   }
@@ -95,8 +79,7 @@
     transition-duration: 70ms;
   }
 
-  /* Skeleton handoff: when a page replaces its loading skeleton, the new
-     content rises in slightly instead of popping. */
+  /* Page content rises in when it replaces the loading skeleton. */
   .handoff {
     animation: handoff 260ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
   }

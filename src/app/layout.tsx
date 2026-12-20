@@ -2,13 +2,12 @@ import type { Metadata, Viewport } from "next";
 import { Archivo, Chakra_Petch } from "next/font/google";
 import "./globals.css";
 
-// Body text font. Archivo is a variable font, so every weight is included.
+// Archivo is variable (all weights). Chakra Petch isn't, so list the ones used.
 const archivo = Archivo({
   variable: "--font-archivo",
   subsets: ["latin"],
 });
 
-// Headline font. Chakra Petch isn't variable, so we list the weights we use.
 const chakra = Chakra_Petch({
   variable: "--font-chakra",
   subsets: ["latin"],
@@ -26,8 +25,8 @@ export const viewport: Viewport = {
   themeColor: "#002f6c",
 };
 
-// The app frame (sidebar / tab bar) lives in the (tabs) and (focus) layouts,
-// so the Welcome screen can be full-bleed without it.
+// The sidebar and tab bar live in the (tabs) and (focus) layouts, so the
+// sign-in screen can be full-bleed.
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${archivo.variable} ${chakra.variable} h-full antialiased`}>

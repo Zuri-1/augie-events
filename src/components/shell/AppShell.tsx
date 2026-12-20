@@ -24,7 +24,6 @@ export function AppShell({
 }) {
   return (
     <div className="flex min-h-full flex-1">
-      {/* Desktop sidebar (hidden on phones) */}
       <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col gap-10 bg-ink px-4 py-8 lg:flex">
         <Link href="/feed" className="flex items-center gap-3 px-4 text-paper">
           <Logo width={36} priority />
@@ -43,12 +42,11 @@ export function AppShell({
         </nav>
       </aside>
 
-      {/* Page content. Bottom padding keeps it clear of the phone tab bar. */}
+      {/* Bottom padding keeps content clear of the phone tab bar. */}
       <div className={`flex-1 lg:pb-0 lg:pl-60 ${phoneTabs ? "pb-20" : ""}`}>
         <div className="flex min-h-full flex-col">{children}</div>
       </div>
 
-      {/* Phone bottom tab bar (hidden on desktop) */}
       {phoneTabs && (
         <nav
           aria-label="Main"

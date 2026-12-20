@@ -1,7 +1,6 @@
 "use client";
 
-// Admin screen content (Director only). Client-side for the People / Reports
-// tabs and so Remove takes a person off the list. Sample only: nothing saved.
+// Admin: People and Reports tabs. Removals only last until a refresh.
 
 import { useState } from "react";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
