@@ -1,6 +1,6 @@
-// The app's data. The lists start empty until Supabase is connected; then
-// they get replaced by queries. Shapes roughly match supabase/schema.sql.
-// Posts made with New post live in the browser for now (local-posts.ts).
+// The shapes the screens work with. The rows come from Supabase
+// (src/lib/catalog.ts turns database rows into these). Posts made with
+// New post still live in the browser until sign-in exists (local-posts.ts).
 
 /** IMLeagues home. Real IM posts carry their exact IMLeagues page. */
 export const IMLEAGUES_URL = "https://www.imleagues.com";
@@ -12,6 +12,7 @@ export type Role = "Exec" | "IM Staff" | "Director";
 export type Person = { name: string; initials: string; title: string; email?: string };
 
 export type Org = {
+  id: string;
   slug: string;
   name: string;
   type: OrgType;
@@ -24,6 +25,7 @@ export type Org = {
 };
 
 export type Im = {
+  id: string;
   slug: string;
   name: string;
   mark: string; // short text in the square sport mark, e.g. "3v3"
@@ -33,6 +35,7 @@ export type Im = {
   season: string;
   games: string;
   teams: string;
+  imleaguesUrl?: string; // this league's own IMLeagues page
 };
 
 export type EventPost = {
@@ -41,7 +44,10 @@ export type EventPost = {
   posterTitle: [string, string]; // two lines for the poster block
   poster?: string; // the uploaded poster image (from the graphic design team or the club)
   orgSlug: string; // who posted it (club slug or "rec-sports")
+  orgName: string;
+  orgType: OrgType;
   imSlug?: string; // which IM it belongs to, if any
+  imName?: string;
   start: string; // ISO local time (Central)
   end: string;
   location: string;
@@ -55,52 +61,24 @@ export type EventPost = {
   questions?: { from: string; text: string; staff?: boolean }[];
 };
 
-/** Rec Sports runs the IMs. Clubs get added once there is a database. */
-export const ORGS: Org[] = [
-  {
-    slug: "rec-sports",
-    name: "Rec Sports",
-    type: "im",
-    category: "Intramurals",
-    blurb: "Runs every IM league on campus. Sign-ups, schedules and standings live on IMLeagues.",
-    members: 0,
-    meets: "Leagues run all year",
-    officers: [],
-  },
-];
+/** Everything the screens read from the database, loaded once per page. */
+export type Catalog = { orgs: Org[]; ims: Im[]; events: EventPost[] };
 
-export const IMS: Im[] = [];
+export const EMPTY_CATALOG: Catalog = { orgs: [], ims: [], events: [] };
 
-export const EVENTS: EventPost[] = [];
-
-/** Everyone who opens the site is signed in as Sujay until real sign-in exists. */
-export const ME = {
-  name: "Sujay Tuladhar",
-  following: [] as string[],
-  saved: [] as string[],
-  addedToCalendar: [] as string[],
-};
+/** Until Google sign-in exists, every visitor is shown as Sujay. */
+export const PLACEHOLDER_NAME = "Sujay Tuladhar";
 
 /** People who can post, for the Director's Admin screen. */
-export const POSTERS: { name: string; initials: string; org: string; role: Role }[] = [];
+export type Poster = { id: string; name: string; initials: string; org: string; role: Role };
 
-export const REPORTS: { id: string; post: string; reason: string; from: string }[] = [];
+export type Report = { id: string; post: string; reason: string; from: string };
 
-/* ---------- Lookups ---------- */
-
-export const getOrg = (slug: string) => ORGS.find((o) => o.slug === slug);
-export const getIm = (slug: string) => IMS.find((i) => i.slug === slug);
-export const getEvent = (id: string) => EVENTS.find((e) => e.id === id);
-
-/** Events sorted soonest first. */
-export const eventsByDate = () => [...EVENTS].sort((a, b) => a.start.localeCompare(b.start));
+/* ---------- Labels ---------- */
 
 /** "Intramurals" for Rec Sports, or the club's name, e.g. "Climbing Club" */
-export function orgLabel(slug: string) {
-  const org = getOrg(slug);
-  return org?.type === "im" ? "Intramurals" : (org?.name ?? "");
-}
+export const orgLabel = (org?: Pick<Org, "type" | "name">) => (org?.type === "im" ? "Intramurals" : (org?.name ?? ""));
 
-export const categoryLabel = (e: EventPost) => orgLabel(e.orgSlug);
+export const categoryLabel = (e: EventPost) => (e.orgType === "im" ? "Intramurals" : e.orgName);
 
-export const isIm = (e: EventPost) => getOrg(e.orgSlug)?.type === "im";
+export const isIm = (e: EventPost) => e.orgType === "im";

@@ -5,18 +5,18 @@
 import { notFound } from "next/navigation";
 import { EventDetail } from "@/components/screens/EventDetail";
 import { LocalEventView } from "@/components/screens/LocalEventView";
-import { EVENTS, getEvent } from "@/lib/data";
+import { getCatalog, getEvent } from "@/lib/catalog";
 
-export function generateStaticParams() {
-  const events = EVENTS.map((e) => ({ id: e.id }));
+export async function generateStaticParams() {
+  const events = (await getCatalog()).events.map((e) => ({ id: e.id }));
   // The build needs at least one page; with no events yet this one is a 404.
   return events.length ? events : [{ id: "none" }];
 }
 
 export default async function EventPage({ params }: PageProps<"/events/[id]">) {
   const { id } = await params;
-  const event = getEvent(id);
-  // Not a saved event: it may be a post made in this browser.
+  const event = await getEvent(id);
+  // Not in the database: it may be a post made in this browser.
   if (!event) return id.startsWith("local-") ? <LocalEventView id={id} /> : notFound();
   return <EventDetail event={event} />;
 }

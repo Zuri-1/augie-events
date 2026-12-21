@@ -9,7 +9,8 @@ import { HeaderIconButton, ScreenHeader } from "@/components/ui/ScreenHeader";
 import { Body, SectionLabel } from "@/components/ui/blocks";
 import { addDays, dateColumn, dayKey, dayLabel, monthName, timeLabel, weekOf } from "@/lib/dates";
 import { googleCalendarUrl } from "@/lib/google-calendar";
-import { ME, getOrg, type EventPost } from "@/lib/data";
+import type { EventPost } from "@/lib/data";
+import { markAddedToCalendar, useMe } from "@/lib/me";
 import { useToday } from "@/lib/today";
 import { PageSkeleton } from "@/components/ui/Skeleton";
 import { useAllEvents } from "@/lib/local-posts";
@@ -35,10 +36,11 @@ export function CalendarView() {
   const today = useToday();
   const [picked, setSelected] = useState<string | null>(null);
   const [mineOnly, setMineOnly] = useState(false);
-  const [added, setAdded] = useState<string[]>(ME.addedToCalendar);
+  const me = useMe();
+  const added = me.addedToCalendar;
 
   const all = useAllEvents().filter(
-    (e) => !mineOnly || added.includes(e.id) || ME.following.includes(e.orgSlug),
+    (e) => !mineOnly || added.includes(e.id) || me.following.includes(e.orgSlug),
   );
 
   if (!today) return <PageSkeleton poster={false} />;
@@ -117,7 +119,7 @@ export function CalendarView() {
                         {e.title}
                       </Link>
                       <span className="text-meta text-slate">{e.location}</span>
-                      <AddLink event={e} added={added.includes(e.id)} onAdd={() => setAdded([...added, e.id])} />
+                      <AddLink event={e} added={added.includes(e.id)} onAdd={() => markAddedToCalendar(e.id)} />
                     </div>
                   ))}
                 </div>
@@ -143,10 +145,10 @@ export function CalendarView() {
                     <Link href={`/events/${e.id}`} className="grow text-ink">
                       <div className="font-display text-lg font-bold">{e.title}</div>
                       <div className="text-meta text-slate">
-                        {e.location}, {getOrg(e.orgSlug)?.type === "im" ? "IM" : getOrg(e.orgSlug)?.name}
+                        {e.location}, {e.orgType === "im" ? "IM" : e.orgName}
                       </div>
                     </Link>
-                    <AddLink event={e} added={added.includes(e.id)} onAdd={() => setAdded([...added, e.id])} />
+                    <AddLink event={e} added={added.includes(e.id)} onAdd={() => markAddedToCalendar(e.id)} />
                   </div>
                 ))}
               </section>

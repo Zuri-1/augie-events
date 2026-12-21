@@ -7,20 +7,20 @@ import { EnvelopeSimple } from "@phosphor-icons/react/ssr";
 import { BackLink } from "@/components/ui/ScreenHeader";
 import { WIDE, Body, EventRow, SectionLabel } from "@/components/ui/blocks";
 import { FollowButton } from "@/components/ui/interactive";
-import { ME, ORGS, eventsByDate, getOrg } from "@/lib/data";
+import { getCatalog, getOrg } from "@/lib/catalog";
 
-export function generateStaticParams() {
-  const clubs = ORGS.filter((o) => o.type === "club").map((o) => ({ slug: o.slug }));
+export async function generateStaticParams() {
+  const clubs = (await getCatalog()).orgs.filter((o) => o.type === "club").map((o) => ({ slug: o.slug }));
   // The build needs at least one page; with no clubs yet this one is a 404.
   return clubs.length ? clubs : [{ slug: "none" }];
 }
 
 export default async function ClubPage({ params }: PageProps<"/clubs/[slug]">) {
   const { slug } = await params;
-  const club = getOrg(slug);
+  const club = await getOrg(slug);
   if (!club || club.type !== "club") notFound();
-  const events = eventsByDate().filter((e) => e.orgSlug === club.slug);
-  // Sample officers have no addresses, so the email buttons only show for real ones.
+  const events = (await getCatalog()).events.filter((e) => e.orgSlug === club.slug);
+  // Officers without an address get no email button.
   const officerEmails = club.officers.flatMap((p) => (p.email ? [p.email] : []));
 
   return (
@@ -34,7 +34,7 @@ export default async function ClubPage({ params }: PageProps<"/clubs/[slug]">) {
           {club.members} members, {club.meets}
         </p>
         <div className="mt-1.5 flex gap-2.5 lg:max-w-md">
-          <FollowButton initial={ME.following.includes(club.slug)} />
+          <FollowButton org={club} />
           {officerEmails.length > 0 && (
             <a
               href={`mailto:${officerEmails.join(",")}`}

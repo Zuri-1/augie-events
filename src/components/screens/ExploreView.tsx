@@ -9,7 +9,7 @@ import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { HeaderTabs } from "@/components/ui/Tabs";
 import { Body, EventRow, Mark, PosterBlock, SectionLabel, StatusDot, initials } from "@/components/ui/blocks";
 import { dayKey, weekdayShort } from "@/lib/dates";
-import { IMS, ORGS } from "@/lib/data";
+import { useCatalog } from "@/components/data/CatalogProvider";
 import { useAllEvents } from "@/lib/local-posts";
 import { useToday } from "@/lib/today";
 
@@ -28,13 +28,14 @@ export function ExploreView() {
   const [tab, setTab] = useState<Tab>("IMs");
   const [q, setQ] = useState("");
 
-  const ims = IMS.filter((i) => has(i.name, q));
-  const clubs = ORGS.filter((o) => o.type === "club" && has(`${o.name} ${o.category}`, q));
+  const catalog = useCatalog();
+  const ims = catalog.ims.filter((i) => has(i.name, q));
+  const clubs = catalog.orgs.filter((o) => o.type === "club" && has(`${o.name} ${o.category}`, q));
   const today = useToday();
   const events = useAllEvents().filter((e) => today && dayKey(e.start) >= today && has(e.title, q));
 
   // Featured IM: the open one whose sign-ups close soonest.
-  const featured = IMS.filter((i) => i.status === "open" && i.signupBy).sort((a, b) =>
+  const featured = catalog.ims.filter((i) => i.status === "open" && i.signupBy).sort((a, b) =>
     a.signupBy!.localeCompare(b.signupBy!),
   )[0];
 

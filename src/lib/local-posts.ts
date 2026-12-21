@@ -1,10 +1,11 @@
 // Posts made with the New post form, kept in this browser only (localStorage).
-// Stand-in until the database exists: nobody else can see them, and clearing
-// the browser's site data removes them. Later this file is replaced by
-// Supabase queries and the rest of the app stays the same.
+// Stand-in until Google sign-in exists: the database only takes posts from a
+// signed-in Exec, IM Staff member or the Director, so for now nobody else
+// can see these, and clearing the browser's site data removes them.
 
 import { useSyncExternalStore } from "react";
-import { EVENTS, type EventPost } from "./data";
+import type { EventPost } from "./data";
+import { useCatalog } from "@/components/data/CatalogProvider";
 
 const KEY = "augie-events:local-posts";
 const EMPTY: EventPost[] = [];
@@ -60,10 +61,11 @@ export function useLocalPosts() {
   return useSyncExternalStore(subscribe, read, () => EMPTY);
 }
 
-/** Sample events plus this browser's posts, soonest first. */
+/** Events from the database plus this browser's posts, soonest first. */
 export function useAllEvents() {
+  const { events } = useCatalog();
   const local = useLocalPosts();
-  return [...EVENTS, ...local].sort((a, b) => a.start.localeCompare(b.start));
+  return [...events, ...local].sort((a, b) => a.start.localeCompare(b.start));
 }
 
 // The post just published, so the feed can scroll to it and say so once.

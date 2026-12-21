@@ -7,19 +7,21 @@ import { ArrowSquareOut } from "@phosphor-icons/react/ssr";
 import { BackLink } from "@/components/ui/ScreenHeader";
 import { WIDE, Body, EventRow, InfoRows, SectionLabel, StatusDot } from "@/components/ui/blocks";
 import { dayLabel } from "@/lib/dates";
-import { IMLEAGUES_URL, IMS, eventsByDate, getIm } from "@/lib/data";
+import { IMLEAGUES_URL } from "@/lib/data";
+import { getCatalog, getIm } from "@/lib/catalog";
 
-export function generateStaticParams() {
-  const ims = IMS.map((i) => ({ slug: i.slug }));
+export async function generateStaticParams() {
+  const ims = (await getCatalog()).ims.map((i) => ({ slug: i.slug }));
   // The build needs at least one page; with no IMs yet this one is a 404.
   return ims.length ? ims : [{ slug: "none" }];
 }
 
 export default async function ImPage({ params }: PageProps<"/ims/[slug]">) {
   const { slug } = await params;
-  const im = getIm(slug);
+  const im = await getIm(slug);
   if (!im) notFound();
-  const events = eventsByDate().filter((e) => e.imSlug === im.slug);
+  const events = (await getCatalog()).events.filter((e) => e.imSlug === im.slug);
+  const imleagues = im.imleaguesUrl ?? IMLEAGUES_URL;
   const canJoin = im.status === "open";
 
   return (
@@ -35,7 +37,7 @@ export default async function ImPage({ params }: PageProps<"/ims/[slug]">) {
         </div>
         <h1 className="font-display text-[38px] leading-10 lg:text-[64px] lg:leading-[64px] font-bold uppercase">{im.name}</h1>
         <a
-          href={IMLEAGUES_URL}
+          href={imleagues}
           target="_blank"
           rel="noopener noreferrer"
           className={`mt-1.5 flex items-center justify-center gap-1.5 py-3 lg:max-w-md lg:py-4 text-[15px] font-semibold ${
@@ -47,7 +49,7 @@ export default async function ImPage({ params }: PageProps<"/ims/[slug]">) {
           <span className="sr-only">(opens in a new tab)</span>
         </a>
         {canJoin && (
-          <a href={IMLEAGUES_URL} target="_blank" rel="noopener noreferrer" className="py-1 text-sm font-semibold text-paper underline">
+          <a href={imleagues} target="_blank" rel="noopener noreferrer" className="py-1 text-sm font-semibold text-paper underline">
             Join as a free agent
           </a>
         )}
@@ -80,7 +82,7 @@ export default async function ImPage({ params }: PageProps<"/ims/[slug]">) {
           <SectionLabel>Scores and standings</SectionLabel>
           <p className="text-sm text-slate lg:text-base">Game results, standings and team pages are kept on IMLeagues.</p>
           <a
-            href={IMLEAGUES_URL}
+            href={imleagues}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-1.5 text-sm font-semibold text-augie-navy lg:text-base"

@@ -13,7 +13,8 @@ import { Body, EventSummary, PosterArt, WIDE } from "@/components/ui/blocks";
 import { addHours } from "@/lib/dates";
 import { useToday } from "@/lib/today";
 import { addLocalPost, markJustPosted } from "@/lib/local-posts";
-import { ORGS, orgLabel, type EventPost } from "@/lib/data";
+import { orgLabel, type EventPost } from "@/lib/data";
+import { useCatalog } from "@/components/data/CatalogProvider";
 
 const INPUT = "h-[46px] w-full bg-mist px-3 text-body text-ink outline-none focus:ring-2 focus:ring-augie-navy";
 
@@ -57,6 +58,9 @@ async function shrinkImage(file: File): Promise<string> {
   }
 }
 
+/** An id for a post kept in this browser, e.g. "local-m4x9k2". */
+const newLocalId = () => `local-${Date.now().toString(36)}`;
+
 function splitTitle(title: string): [string, string] {
   const words = title.trim().split(/\s+/);
   const mid = Math.ceil(words.length / 2);
@@ -78,6 +82,8 @@ export function CreatePostView() {
   const [fileError, setFileError] = useState("");
   const [tried, setTried] = useState(false);
 
+  const { orgs } = useCatalog();
+  const org = orgs.find((o) => o.slug === group);
   const today = useToday();
   // Until a date is picked, the preview shows today at 7 PM.
   const start = date && time ? `${date}T${time}` : today && `${date || today}T${time || "19:00"}`;
@@ -104,13 +110,15 @@ export function CreatePostView() {
       setPreview(false);
       return;
     }
-    const isIm = ORGS.find((o) => o.slug === group)?.type === "im";
+    const isIm = org?.type === "im";
     const post: EventPost = {
-      id: `local-${Date.now().toString(36)}`,
+      id: newLocalId(),
       title: title.trim(),
       posterTitle: splitTitle(title),
       poster,
       orgSlug: group,
+      orgName: org?.name ?? "",
+      orgType: org?.type ?? "club",
       start: `${date}T${time}`,
       end: addHours(`${date}T${time}`, 2),
       location: place.trim(),
@@ -127,14 +135,14 @@ export function CreatePostView() {
   // The post exactly as it will look in the feed.
   const feedPreview = start && (
     <div className="flex flex-col gap-3">
-      <EventSummary start={start} kicker={orgLabel(group)} title={draft.title} location={place || "Place"} />
-      <PosterArt event={{ ...draft, start }} kicker={orgLabel(group)} />
+      <EventSummary start={start} kicker={orgLabel(org)} title={draft.title} location={place || "Place"} />
+      <PosterArt event={{ ...draft, start }} kicker={orgLabel(org)} />
     </div>
   );
 
   return (
     <>
-      <ScreenHeader title="New post" backHref="/feed" sub={`Posting for ${orgLabel(group)}`} />
+      <ScreenHeader title="New post" backHref="/feed" sub={`Posting for ${orgLabel(org)}`} />
       <Body className="gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)] lg:items-start lg:gap-16">
         {/* Laptop: the feed preview is always visible on the right. */}
         <div className="hidden lg:sticky lg:top-10 lg:order-2 lg:flex lg:flex-col lg:gap-3">
@@ -215,7 +223,7 @@ export function CreatePostView() {
               </Field>
               <Field id="g" label="Club or IM">
                 <select id="g" value={group} onChange={(e) => setGroup(e.target.value)} className={INPUT}>
-                  {ORGS.map((o) => (
+                  {orgs.map((o) => (
                     <option key={o.slug} value={o.slug}>
                       {o.type === "im" ? "Intramurals" : o.name}
                     </option>

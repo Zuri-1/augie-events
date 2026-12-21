@@ -13,15 +13,16 @@ import { PageSkeleton } from "@/components/ui/Skeleton";
 import { clearJustPosted, getJustPosted, useAllEvents } from "@/lib/local-posts";
 import { dayKey, relativeDay, timeLabel, weekdayShort, daysBetween } from "@/lib/dates";
 import { useToday } from "@/lib/today";
-import { ME, categoryLabel, getIm, getOrg, isIm, type EventPost } from "@/lib/data";
+import { categoryLabel, isIm, type EventPost } from "@/lib/data";
+import { useMe } from "@/lib/me";
 
 const TABS = ["All", "IMs", "Clubs", "Following"] as const;
 type Tab = (typeof TABS)[number];
 
-function matches(tab: Tab, e: EventPost) {
+function matches(tab: Tab, e: EventPost, following: string[]) {
   if (tab === "IMs") return isIm(e);
   if (tab === "Clubs") return !isIm(e);
-  if (tab === "Following") return ME.following.includes(e.orgSlug);
+  if (tab === "Following") return following.includes(e.orgSlug);
   return true;
 }
 
@@ -33,12 +34,12 @@ function nextDeadline(events: EventPost[], today: string) {
 }
 
 function matchesSearch(q: string, e: EventPost) {
-  const text = `${e.title} ${e.location} ${getOrg(e.orgSlug)?.name ?? ""}`.toLowerCase();
+  const text = `${e.title} ${e.location} ${e.orgName}`.toLowerCase();
   return text.includes(q.trim().toLowerCase());
 }
 
 function deadlineText(e: EventPost, today: string) {
-  const name = getIm(e.imSlug ?? "")?.name ?? e.title;
+  const name = e.imName ?? e.title;
   return `${name} sign-ups close ${relativeDay(today, e.signupBy!)}, ${timeLabel(e.signupBy!)}`;
 }
 
@@ -64,7 +65,7 @@ function FeedPost({ event: e, justPosted = false }: { event: EventPost; justPost
         />
       </Link>
       <EventActions event={e} />
-      <ReactBar likes={e.likes} saved={ME.saved.includes(e.id)} />
+      <ReactBar eventId={e.id} likes={e.likes} />
     </article>
   );
 }
@@ -76,6 +77,7 @@ export function FeedView() {
 
   const today = useToday();
   const all = useAllEvents();
+  const me = useMe();
 
   // Just published from New post: jump to it and say where it lives.
   const [posted] = useState(getJustPosted);
@@ -90,11 +92,11 @@ export function FeedView() {
   // A post that was just published always shows, even with a past date.
   const upcoming = all.filter(
     (e) =>
-      (dayKey(e.start) >= today || e.id === posted) && matches(tab, e) && (!searching || matchesSearch(q, e)),
+      (dayKey(e.start) >= today || e.id === posted) && matches(tab, e, me.following) && (!searching || matchesSearch(q, e)),
   );
   const deadline = nextDeadline(all, today);
   const mine = all
-    .filter((e) => dayKey(e.start) >= today && (ME.addedToCalendar.includes(e.id) || ME.saved.includes(e.id)))
+    .filter((e) => dayKey(e.start) >= today && (me.addedToCalendar.includes(e.id) || me.saved.includes(e.id)))
     .slice(0, 4);
 
   return (
