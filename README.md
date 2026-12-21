@@ -5,15 +5,20 @@ through Gmail. Execs, IM Staff and the Director post; students like, save,
 follow and add events to Google Calendar. Sign-ups stay on IMLeagues (or the
 club's own form) and posts link out to them.
 
-There is no database yet, so the lists in `src/lib/data.ts` are empty. Posts made with
-New post are kept in the browser they were made in until the database is set up.
+Groups, IMs and events come from Supabase (`src/lib/catalog.ts`). Until
+Google sign-in is built, posts made with New post are kept in the browser they
+were made in, and likes, saves and follows reset on refresh.
 
 ## Running it
+
+Copy `.env.example` to `.env.local` and fill in your Supabase values, then:
 
 ```bash
 npm install
 npm run dev
 ```
+
+The database setup is in `supabase/README.md`.
 
 Then open http://localhost:3000. To try it on a phone, open
 `http://<your laptop's IP>:3000` on the same Wi-Fi.
@@ -25,4 +30,4 @@ Then open http://localhost:3000. To try it on a phone, open
 - `src/components/ui/` and `src/components/shell/` – shared pieces and the sidebar / tab bar.
 - `src/app/globals.css` – colors, fonts and type sizes.
 - `DESIGN.md` – the design rules.
-- `supabase/schema.sql` – the database plan (not run yet).
+- `supabase/migrations/` – the database: tables and who can do what.
