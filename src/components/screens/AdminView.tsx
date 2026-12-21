@@ -1,21 +1,25 @@
 "use client";
 
-// Admin: People and Reports tabs. Removals only last until a refresh.
+// Admin: People and Reports tabs. The lists come from the database and only
+// show for a signed-in IM Staff member or Director. Removals only last until
+// a refresh for now; saving them comes with sign-in.
 
 import { useState } from "react";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { HeaderTabs } from "@/components/ui/Tabs";
 import { HoldToConfirm, SlideAway } from "@/components/ui/HoldToConfirm";
 import { Body, SectionLabel } from "@/components/ui/blocks";
-import { POSTERS, REPORTS } from "@/lib/data";
+import { useAdminLists } from "@/lib/admin";
 
 const TABS = ["People", "Reports"] as const;
 type Tab = (typeof TABS)[number];
 
 export function AdminView() {
   const [tab, setTab] = useState<Tab>("People");
-  const [people, setPeople] = useState(POSTERS);
-  const [reports, setReports] = useState(REPORTS);
+  const lists = useAdminLists();
+  const [gone, setGone] = useState<string[]>([]); // rows removed this visit
+  const people = (lists?.people ?? []).filter((p) => !gone.includes(p.id));
+  const reports = (lists?.reports ?? []).filter((r) => !gone.includes(r.id));
   const [note, setNote] = useState("");
   const [leaving, setLeaving] = useState<string[]>([]); // rows sliding away
 
@@ -42,9 +46,9 @@ export function AdminView() {
             {people.length === 0 && <p className="py-3 text-slate">Nobody has been added yet.</p>}
             {people.map((p) => (
               <SlideAway
-                key={p.name}
-                leaving={leaving.includes(p.name)}
-                onGone={() => setPeople((list) => list.filter((x) => x !== p))}
+                key={p.id}
+                leaving={leaving.includes(p.id)}
+                onGone={() => setGone((g) => [...g, p.id])}
               >
               <div className="flex items-center gap-3 py-2.5">
                 <div className="flex size-10 shrink-0 items-center justify-center bg-ink font-display font-bold text-augie-gold">
@@ -59,7 +63,7 @@ export function AdminView() {
                   <HoldToConfirm
                     label="Remove"
                     className="-mr-2 text-meta"
-                    onConfirm={() => setLeaving((l) => [...l, p.name])}
+                    onConfirm={() => setLeaving((l) => [...l, p.id])}
                   />
                 </div>
               </div>
@@ -89,7 +93,7 @@ export function AdminView() {
               <SlideAway
                 key={r.id}
                 leaving={leaving.includes(r.id)}
-                onGone={() => setReports((list) => list.filter((x) => x !== r))}
+                onGone={() => setGone((g) => [...g, r.id])}
               >
               <div className="flex flex-col gap-1 py-3">
                 <div className="font-display text-event font-bold">{r.post}</div>
