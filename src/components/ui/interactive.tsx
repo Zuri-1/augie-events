@@ -1,19 +1,21 @@
 "use client";
 
-// Small buttons that change when tapped. Sample only: nothing is saved,
-// so a page refresh resets them. Later these call the database.
+// Small buttons that change when tapped. Once someone is signed in, likes,
+// saves and follows are kept in the database (src/lib/me.ts); until then a
+// page refresh resets them.
 
 import { useState } from "react";
+import { setFollowing, setLiked, setSaved, useMe } from "@/lib/me";
 import { BookmarkSimple, Export, Heart } from "@phosphor-icons/react/ssr";
 
 /** Gold Follow button for the ink header on club pages. */
-export function FollowButton({ initial = false }: { initial?: boolean }) {
-  const [on, setOn] = useState(initial);
+export function FollowButton({ org }: { org: { id: string; slug: string } }) {
+  const on = useMe().following.includes(org.slug);
   return (
     <button
       type="button"
       aria-pressed={on}
-      onClick={() => setOn(!on)}
+      onClick={() => setFollowing(org, !on)}
       className={`squash flex-1 py-3 text-[15px] font-semibold ${
         on ? "border-2 border-augie-gold text-augie-gold" : "bg-augie-gold text-ink"
       }`}
@@ -24,25 +26,30 @@ export function FollowButton({ initial = false }: { initial?: boolean }) {
 }
 
 /** Like + Save under an event post. */
-export function ReactBar({ likes, saved = false }: { likes: number; saved?: boolean }) {
-  const [liked, setLiked] = useState(false);
-  const [isSaved, setSaved] = useState(saved);
+export function ReactBar({ eventId, likes }: { eventId: string; likes: number }) {
+  const me = useMe();
+  const liked = me.liked.includes(eventId);
+  const isSaved = me.saved.includes(eventId);
+  // likes is the count when the page loaded, which already includes a like
+  // saved in the database. Only show the change made since then.
+  const [likedAtLoad] = useState(liked);
+  const count = likes - (likedAtLoad ? 1 : 0) + (liked ? 1 : 0);
   return (
     <div className="flex gap-6 text-sm font-semibold">
       <button
         type="button"
         aria-pressed={liked}
-        onClick={() => setLiked(!liked)}
+        onClick={() => setLiked(eventId, !liked)}
         className={`squash flex items-center gap-1.5 py-2 ${liked ? "text-alert" : "text-slate"}`}
       >
         <Heart size={20} weight={liked ? "fill" : "regular"} aria-hidden />
-        {likes + (liked ? 1 : 0)}
+        {count}
         <span className="sr-only">likes</span>
       </button>
       <button
         type="button"
         aria-pressed={isSaved}
-        onClick={() => setSaved(!isSaved)}
+        onClick={() => setSaved(eventId, !isSaved)}
         className={`squash flex items-center gap-1.5 py-2 ${isSaved ? "text-augie-navy" : "text-slate"}`}
       >
         <BookmarkSimple size={20} weight={isSaved ? "fill" : "regular"} aria-hidden />

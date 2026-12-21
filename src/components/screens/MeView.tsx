@@ -9,7 +9,8 @@ import { GearSix } from "@phosphor-icons/react/ssr";
 import { Menu } from "@/components/ui/Menu";
 import { HeaderTabs } from "@/components/ui/Tabs";
 import { WIDE, Body, EventRow, Mark, initials } from "@/components/ui/blocks";
-import { ME, getOrg } from "@/lib/data";
+import { useCatalog } from "@/components/data/CatalogProvider";
+import { useMe } from "@/lib/me";
 import { dayKey } from "@/lib/dates";
 import { useAllEvents } from "@/lib/local-posts";
 import { useToday } from "@/lib/today";
@@ -24,11 +25,13 @@ export function MeView() {
 
   const today = useToday();
   const all = useAllEvents();
-  const saved = all.filter((e) => ME.saved.includes(e.id));
+  const me = useMe();
+  const { orgs } = useCatalog();
+  const saved = all.filter((e) => me.saved.includes(e.id));
   const upcoming = all.filter(
-    (e) => today && dayKey(e.start) >= today && (ME.addedToCalendar.includes(e.id) || ME.saved.includes(e.id)),
+    (e) => today && dayKey(e.start) >= today && (me.addedToCalendar.includes(e.id) || me.saved.includes(e.id)),
   );
-  const following = ME.following.map(getOrg).filter((o) => o !== undefined);
+  const following = orgs.filter((o) => me.following.includes(o.slug));
 
   return (
     <>
@@ -38,7 +41,7 @@ export function MeView() {
         <div aria-hidden className="absolute inset-0 bg-linear-to-b from-ink/80 to-ink/95 lg:from-ink/55" />
         <div className={`${WIDE} relative flex flex-col gap-3 lg:gap-5`}>
         <div className="relative flex items-center gap-2.5">
-          <h1 className="grow font-display text-title font-bold uppercase lg:text-[56px] lg:leading-[56px]">{ME.name}</h1>
+          <h1 className="grow font-display text-title font-bold uppercase lg:text-[56px] lg:leading-[56px]">{me.name}</h1>
           <Menu
             label="Settings"
             icon={<GearSix size={22} aria-hidden />}
@@ -51,8 +54,8 @@ export function MeView() {
           />
         </div>
         <p className="relative -mt-1.5 text-meta text-soft lg:-mt-3 lg:text-base">
-          {ME.following.length
-            ? `Following ${ME.following.length} ${ME.following.length === 1 ? "club or IM" : "clubs and IMs"}`
+          {me.following.length
+            ? `Following ${me.following.length} ${me.following.length === 1 ? "club or IM" : "clubs and IMs"}`
             : "Not following any clubs or IMs yet"}
         </p>
         <div className="relative">
