@@ -4,6 +4,7 @@
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { Body, EventActions, InfoRows, PosterArt, SectionLabel } from "@/components/ui/blocks";
 import { ReactBar, ShareButton } from "@/components/ui/interactive";
+import { ManagePost } from "@/components/ui/ManagePost";
 import { dayLabel, weekdayShort, whenLabel } from "@/lib/dates";
 import { categoryLabel, type EventPost } from "@/lib/data";
 
@@ -36,6 +37,7 @@ export function EventDetail({ event, extra }: { event: EventPost; extra?: React.
         <InfoRows rows={rows} />
         <EventActions event={event} />
         <ReactBar eventId={event.id} likes={event.likes} />
+        <ManagePost event={event} />
         {extra}
 
         {event.questions && (
