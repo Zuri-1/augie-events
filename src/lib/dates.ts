@@ -96,6 +96,9 @@ export function monthName(iso: string) {
   });
 }
 
+/** Dates the app can show. The database has the same limits (migration 11). */
+export const inRange = (iso: string) => /^20[2-9]\d-/.test(iso);
+
 /**
  * "2027-01-21T20:00" in Rock Island time → an exact moment for the database
  * ("2027-01-22T02:00:00.000Z"). Handles daylight saving.

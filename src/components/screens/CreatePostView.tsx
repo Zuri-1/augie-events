@@ -12,7 +12,7 @@ import { useRouter } from "next/navigation";
 import { ImageSquare } from "@phosphor-icons/react/ssr";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { Body, EventSummary, PosterArt, WIDE } from "@/components/ui/blocks";
-import { addHours, fromCentral } from "@/lib/dates";
+import { addHours, fromCentral, inRange } from "@/lib/dates";
 import { useToday } from "@/lib/today";
 import { markJustPosted } from "@/lib/local-posts";
 import { orgLabel } from "@/lib/data";
@@ -112,10 +112,12 @@ export function CreatePostView() {
   // What's still empty. Shown only after a first try at Publish, and it
   // updates as the fields get filled in.
   const missing = [!title.trim() && "title", !date && "date", !time && "time", !place.trim() && "place"].filter(Boolean);
-  const error = saveError || fileError || (tried && missing.length ? `Add the ${missing.join(", ")} before publishing.` : "");
+  const wrong = date && !inRange(date) ? "Check the year in the date." : "";
+  const error =
+    saveError || fileError || (tried && (missing.length ? `Add the ${missing.join(", ")} before publishing.` : wrong));
 
   async function publish() {
-    if (missing.length) {
+    if (missing.length || wrong) {
       setTried(true);
       setPreview(false);
       return;
@@ -269,7 +271,7 @@ export function CreatePostView() {
               <div className="flex gap-2.5">
                 <div className="min-w-0 flex-1">
                   <Field id="d" label="Date">
-                    <input id="d" type="date" value={date} onChange={(e) => setDate(e.target.value)} className={INPUT} />
+                    <input id="d" type="date" max="2099-12-31" value={date} onChange={(e) => setDate(e.target.value)} className={INPUT} />
                   </Field>
                 </div>
                 <div className="min-w-0 flex-1">

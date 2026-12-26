@@ -7,10 +7,12 @@
 
 import { cacheLife, cacheTag } from "next/cache";
 import { publicClient } from "./supabase/public";
+import { inRange } from "./dates";
 import { EMPTY_CATALOG, type Catalog, type EventPost, type Im, type Org, type OrgType } from "./data";
 
 // Database timestamps → "2027-01-21T20:00" in Rock Island time, the format
-// the date helpers in dates.ts expect.
+// the date helpers in dates.ts expect. Undefined for a missing date, or one
+// the app can't show (Postgres allows "infinity" and the year 20270).
 const CENTRAL = new Intl.DateTimeFormat("en-CA", {
   timeZone: "America/Chicago",
   year: "numeric",
@@ -21,12 +23,12 @@ const CENTRAL = new Intl.DateTimeFormat("en-CA", {
   hourCycle: "h23",
 });
 
-function toCentral(timestamp: string): string;
-function toCentral(timestamp: string | null): string | undefined;
-function toCentral(timestamp: string | null) {
-  if (!timestamp) return undefined;
-  const p = Object.fromEntries(CENTRAL.formatToParts(new Date(timestamp)).map((x) => [x.type, x.value]));
-  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+function toCentral(timestamp: string | null): string | undefined {
+  const date = new Date(timestamp ?? NaN);
+  if (Number.isNaN(date.getTime())) return undefined;
+  const p = Object.fromEntries(CENTRAL.formatToParts(date).map((x) => [x.type, x.value]));
+  const iso = `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+  return inRange(iso) ? iso : undefined;
 }
 
 const initialsOf = (name: string) =>
@@ -116,6 +118,13 @@ const toIm = (r: ImRow): Im => ({
 function toEvent(r: EventRow, orgs: Map<string, Org>, ims: Map<string, Im>): EventPost | null {
   const org = orgs.get(r.org_id);
   if (!org) return null; // its group is inactive
+  const start = toCentral(r.starts_at);
+  const end = toCentral(r.ends_at);
+  if (!start || !end) {
+    // Leave out the one bad post instead of breaking every page.
+    console.error(`Skipped event ${r.id}: its dates can't be shown.`);
+    return null;
+  }
   const im = r.im_id ? ims.get(r.im_id) : undefined;
   return {
     id: r.id,
@@ -127,8 +136,8 @@ function toEvent(r: EventRow, orgs: Map<string, Org>, ims: Map<string, Im>): Eve
     orgType: org.type,
     imSlug: im?.slug,
     imName: im?.name,
-    start: toCentral(r.starts_at),
-    end: toCentral(r.ends_at),
+    start,
+    end,
     location: r.location,
     locationNote: r.location_note ?? undefined,
     teams: r.teams ?? undefined,
