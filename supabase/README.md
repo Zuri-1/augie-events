@@ -10,12 +10,18 @@ per step, run in order:
 5. `..._seed_rec_sports.sql` – Rec Sports, which runs every IM
 6. `..._table_grants.sql` – table access for signed-out and signed-in visitors
 7. `..._profile_names.sql` – first and last names, asked for at first sign-in
+8. `..._private_profiles.sql` – students see only their own profile
+9. `..._email_changes.sql` – accounts can't move to a non-Augustana email
+10. `..._club_page_edits.sql` – which parts of a club's page its Execs can edit
+11. `..._date_limits.sql` – no impossible dates
+12. `..._link_and_poster_checks.sql` – https links, fixed button labels, posters from our own storage
+13. `..._poster_cleanup.sql` – lets the app delete a poster with its post
 
 ## Running it
 
 In the Supabase dashboard open **SQL Editor → New query**, paste each file in
-order and press **Run**. Run them once; running a file twice fails because the
-tables already exist.
+order and press **Run**. Run files 1 to 5 only once; running them twice fails
+because the tables already exist. Files 6 to 13 are safe to run again.
 
 (Later, with the Supabase CLI: `supabase link` then `supabase db push`.)
 
@@ -49,6 +55,23 @@ by the database itself.
      Sign In / Providers → Google, and turn it on.
   The app asks Google for Augustana accounts only, and the database refuses
   any email that isn't @augustana.edu either way.
+
+## Finding leftover posters
+
+Deleting a post deletes its poster too. If that ever fails (or for posts deleted
+before file 13), this lists the image files no post uses:
+
+```sql
+select name, created_at from storage.objects
+where bucket_id = 'posters'
+  and not exists (
+    select 1 from public.events
+    where split_part(poster_url, '/object/public/posters/', 2) = name
+  );
+```
+
+Delete them under **Storage → posters**, not with SQL: SQL would remove the
+listing but not the image.
 
 ## Making the first Director
 
