@@ -99,7 +99,10 @@ export async function addPoster(email: string, role: Role, orgId?: string): Prom
   const update = await db.from("profiles").update({ role: ROLE_VALUE[role] }).eq("id", person.id);
   if (update.error) return update.error.message;
   if (role === "Exec" && orgId) {
-    const link = await db.from("org_execs").upsert({ org_id: orgId, user_id: person.id });
+    // ignoreDuplicates: already linked is fine (needs only insert access).
+    const link = await db
+      .from("org_execs")
+      .upsert({ org_id: orgId, user_id: person.id }, { onConflict: "org_id,user_id", ignoreDuplicates: true });
     if (link.error) return link.error.message;
   }
   return "";
