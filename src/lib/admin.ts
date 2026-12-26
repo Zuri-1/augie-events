@@ -124,11 +124,3 @@ export async function dismissReport(id: string): Promise<string> {
   const { error } = await db.from("reports").update({ status: "dismissed" }).eq("id", id);
   return error?.message ?? "";
 }
-
-/** Delete the reported event (its reports go with it). */
-export async function removeReportedPost(eventId: string): Promise<string> {
-  const db = browserClient();
-  if (!db) return "Supabase isn't set up.";
-  const { error } = await db.from("events").delete().eq("id", eventId);
-  return error?.message ?? "";
-}

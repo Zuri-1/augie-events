@@ -7,7 +7,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { HoldToConfirm } from "./HoldToConfirm";
 import { canRemoveFor, useMe } from "@/lib/me";
-import { browserClient } from "@/lib/supabase/browser";
+import { deletePost } from "@/lib/posts";
 import { refreshCatalog } from "@/lib/actions";
 import type { EventPost } from "@/lib/data";
 
@@ -19,10 +19,8 @@ export function ManagePost({ event }: { event: EventPost }) {
   if (event.id.startsWith("local-") || !canRemoveFor(me, { slug: event.orgSlug, type: event.orgType })) return null;
 
   async function remove() {
-    const db = browserClient();
-    if (!db) return;
-    const { error } = await db.from("events").delete().eq("id", event.id);
-    if (error) return setError(`Couldn't delete it: ${error.message}`);
+    const problem = await deletePost(event.id);
+    if (problem) return setError(`Couldn't delete it: ${problem}`);
     await refreshCatalog();
     router.push("/feed");
   }

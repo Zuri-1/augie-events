@@ -11,7 +11,8 @@ import { HeaderTabs } from "@/components/ui/Tabs";
 import { HoldToConfirm, SlideAway } from "@/components/ui/HoldToConfirm";
 import { Body, SectionLabel } from "@/components/ui/blocks";
 import { useCatalog } from "@/components/data/CatalogProvider";
-import { addPoster, dismissReport, removePoster, removeReportedPost, useAdminLists } from "@/lib/admin";
+import { addPoster, dismissReport, removePoster, useAdminLists } from "@/lib/admin";
+import { deletePost } from "@/lib/posts";
 import { refreshCatalog } from "@/lib/actions";
 import { reloadMe, useMe } from "@/lib/me";
 import type { Role } from "@/lib/data";
@@ -217,7 +218,7 @@ export function AdminView() {
                     <HoldToConfirm
                       label="Remove post"
                       className="-ml-2"
-                      onConfirm={() => act(r.id, () => removeReportedPost(r.eventId), refreshCatalog)}
+                      onConfirm={() => act(r.id, () => deletePost(r.eventId), refreshCatalog)}
                     />
                     <button type="button" onClick={() => act(r.id, () => dismissReport(r.id))} className="py-1 text-augie-navy">
                       Dismiss

@@ -19,6 +19,7 @@ import { orgLabel } from "@/lib/data";
 import { canPostFor, useMe } from "@/lib/me";
 import { browserClient } from "@/lib/supabase/browser";
 import { httpsLink, signupLabel } from "@/lib/links";
+import { deletePosterFile } from "@/lib/posts";
 import { refreshCatalog } from "@/lib/actions";
 import Link from "next/link";
 import { useCatalog } from "@/components/data/CatalogProvider";
@@ -135,12 +136,14 @@ export function CreatePostView() {
     setSaveError("");
     try {
       // 1. The poster goes to the public "posters" bucket, in a folder per person.
+      let posterFile = "";
       let posterUrl: string | null = null;
       if (poster) {
         const blob = await (await fetch(poster)).blob();
         const path = `${me.userId}/${crypto.randomUUID()}.jpg`;
         const up = await db.storage.from("posters").upload(path, blob, { contentType: "image/jpeg" });
         if (up.error) throw up.error;
+        posterFile = path;
         posterUrl = db.storage.from("posters").getPublicUrl(path).data.publicUrl;
       }
 
@@ -167,7 +170,12 @@ export function CreatePostView() {
         })
         .select("id")
         .single();
-      if (error) throw error;
+      if (error) {
+        // The database said no (a code, not a dropped connection), so don't
+        // leave the poster online without its post.
+        if (posterFile && error.code) await deletePosterFile(posterFile);
+        throw error;
+      }
 
       // 3. Clear the cached lists so the feed shows it now.
       await refreshCatalog();
