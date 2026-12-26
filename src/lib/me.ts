@@ -15,6 +15,7 @@ export type Me = {
   userId: string | null;
   name: string;
   email: string | null;
+  needsName: boolean; // signed in but hasn't told us their first and last name yet
   role: DbRole;
   execOf: string[]; // slugs of the clubs this person is an Exec of
   liked: string[]; // event ids
@@ -28,6 +29,7 @@ const SIGNED_OUT: Me = {
   userId: null,
   name: PLACEHOLDER_NAME,
   email: null,
+  needsName: false,
   role: "student",
   execOf: [],
   liked: [],
@@ -61,6 +63,8 @@ async function load() {
     db.from("follows").select("org:orgs (slug)"),
     db.from("org_execs").select("org:orgs (slug)").eq("user_id", user.id),
   ]);
+  // Asked separately so a database without the name columns yet still works.
+  const names = await db.from("profiles").select("first_name, last_name").eq("id", user.id).maybeSingle();
   const slugs = (rows: { org: unknown }[] | null) =>
     (rows ?? []).flatMap((r) => {
       const org = r.org as { slug: string } | null;
@@ -71,6 +75,7 @@ async function load() {
     userId: user.id,
     name: profile.data?.full_name || user.email?.split("@")[0] || PLACEHOLDER_NAME,
     email: user.email ?? null,
+    needsName: !names.error && Boolean(names.data) && !(names.data?.first_name && names.data?.last_name),
     role: (profile.data?.role as DbRole | undefined) ?? "student",
     execOf: slugs(execs.data),
     liked: (likes.data ?? []).map((r) => r.event_id as string),
@@ -171,3 +176,23 @@ export async function signOut() {
 
 /** Reload after a change made elsewhere (e.g. the Director changed roles). */
 export const reloadMe = () => load();
+
+/** Save the first and last name asked for after a first sign-in. */
+export async function saveName(first: string, last: string): Promise<string> {
+  const db = browserClient();
+  if (!db || !me.userId) return "You're not signed in.";
+  const { error } = await db
+    .from("profiles")
+    .update({ first_name: first.trim(), last_name: last.trim() })
+    .eq("id", me.userId);
+  if (error) return error.message;
+  set({ name: `${first.trim()} ${last.trim()}`, needsName: false });
+  return "";
+}
+
+/** The name from Google, if any, split for the name form. */
+export function suggestedName(me: Me): [string, string] {
+  if (!me.name || me.name === PLACEHOLDER_NAME || me.name === me.email?.split("@")[0]) return ["", ""];
+  const [first, ...rest] = me.name.split(" ");
+  return [first, rest.join(" ")];
+}
