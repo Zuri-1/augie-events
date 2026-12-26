@@ -8,6 +8,7 @@ per step, run in order:
 3. `..._row_level_security.sql` – who can read and write what
 4. `..._poster_storage.sql` – the public `posters` image bucket
 5. `..._seed_rec_sports.sql` – Rec Sports, which runs every IM
+6. `..._table_grants.sql` – table access for signed-out and signed-in visitors
 
 ## Running it
 
