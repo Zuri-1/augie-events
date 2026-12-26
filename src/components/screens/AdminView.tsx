@@ -1,27 +1,141 @@
 "use client";
 
-// Admin: People and Reports tabs. The lists come from the database and only
-// show for a signed-in IM Staff member or Director. Removals only last until
-// a refresh for now; saving them comes with sign-in.
+// Admin: People and Reports tabs, saved to the database.
+// - People (Director): give an Exec or IM Staff posting access, or take it away.
+// - Reports (IM Staff and Director): remove a reported post or dismiss the report.
 
 import { useState } from "react";
+import Link from "next/link";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { HeaderTabs } from "@/components/ui/Tabs";
 import { HoldToConfirm, SlideAway } from "@/components/ui/HoldToConfirm";
 import { Body, SectionLabel } from "@/components/ui/blocks";
-import { useAdminLists } from "@/lib/admin";
+import { useCatalog } from "@/components/data/CatalogProvider";
+import { addPoster, dismissReport, removePoster, removeReportedPost, useAdminLists } from "@/lib/admin";
+import { refreshCatalog } from "@/lib/actions";
+import { reloadMe, useMe } from "@/lib/me";
+import type { Role } from "@/lib/data";
 
 const TABS = ["People", "Reports"] as const;
 type Tab = (typeof TABS)[number];
 
+const INPUT = "h-[46px] w-full bg-mist px-3 text-body text-ink outline-none focus:ring-2 focus:ring-augie-navy";
+
+/** Director's form: email + role (+ club for an Exec). */
+function AddPerson({ onAdded }: { onAdded: () => void }) {
+  const clubs = useCatalog().orgs.filter((o) => o.type === "club");
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState<Role>("Exec");
+  const [club, setClub] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState("");
+  const clubId = club || clubs[0]?.id || "";
+
+  async function add(e: React.FormEvent) {
+    e.preventDefault();
+    if (!email.trim().toLowerCase().endsWith("@augustana.edu")) return setNote("Use their @augustana.edu email.");
+    if (role === "Exec" && !clubId) return setNote("Add the club first, then its Execs.");
+    setBusy(true);
+    const problem = await addPoster(email, role, role === "Exec" ? clubId : undefined);
+    setBusy(false);
+    setNote(problem || `Added ${email.trim()} as ${role}.`);
+    if (!problem) {
+      setEmail("");
+      onAdded();
+    }
+  }
+
+  return (
+    <form onSubmit={add} className="mt-3.5 flex flex-col gap-2.5 bg-mist p-4 lg:p-5">
+      <SectionLabel>Add Exec or IM Staff</SectionLabel>
+      <label htmlFor="add-email" className="sr-only">
+        Their Augustana email
+      </label>
+      <input
+        id="add-email"
+        type="email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        placeholder="name@augustana.edu"
+        className={INPUT.replace("bg-mist", "bg-paper")}
+      />
+      <div className="flex gap-2.5">
+        <label htmlFor="add-role" className="sr-only">
+          Role
+        </label>
+        <select id="add-role" value={role} onChange={(e) => setRole(e.target.value as Role)} className={INPUT.replace("bg-mist", "bg-paper")}>
+          <option>Exec</option>
+          <option>IM Staff</option>
+          <option>Director</option>
+        </select>
+        {role === "Exec" && (
+          <>
+            <label htmlFor="add-club" className="sr-only">
+              Club
+            </label>
+            <select id="add-club" value={clubId} onChange={(e) => setClub(e.target.value)} className={INPUT.replace("bg-mist", "bg-paper")}>
+              {clubs.length === 0 && <option value="">No clubs yet</option>}
+              {clubs.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </>
+        )}
+      </div>
+      <button
+        type="submit"
+        disabled={busy}
+        className="flex items-center justify-center bg-ink py-3 text-[15px] font-semibold text-paper disabled:opacity-60"
+      >
+        {busy ? "Adding" : "Add"}
+      </button>
+      <p className="text-meta text-slate">They need to have signed in once first.</p>
+      {note && (
+        <p role="status" className="text-meta font-semibold text-augie-navy">
+          {note}
+        </p>
+      )}
+    </form>
+  );
+}
+
 export function AdminView() {
+  const me = useMe();
   const [tab, setTab] = useState<Tab>("People");
-  const lists = useAdminLists();
-  const [gone, setGone] = useState<string[]>([]); // rows removed this visit
+  const { lists, reload } = useAdminLists();
+  const [gone, setGone] = useState<string[]>([]); // rows that slid away
+  const [leaving, setLeaving] = useState<string[]>([]); // rows sliding away
+  const [error, setError] = useState("");
   const people = (lists?.people ?? []).filter((p) => !gone.includes(p.id));
   const reports = (lists?.reports ?? []).filter((r) => !gone.includes(r.id));
-  const [note, setNote] = useState("");
-  const [leaving, setLeaving] = useState<string[]>([]); // rows sliding away
+  const isDirector = me.role === "director";
+
+  // Run a database change; the row slides away only if it worked.
+  async function act(rowId: string, change: () => Promise<string>, after?: () => Promise<void>) {
+    const problem = await change();
+    if (problem) return setError(problem);
+    setError("");
+    setLeaving((l) => [...l, rowId]);
+    await after?.();
+  }
+
+  if (me.role !== "director" && me.role !== "im_staff") {
+    return (
+      <>
+        <ScreenHeader title="Admin" backHref="/me" />
+        <Body className="gap-4">
+          <p className="text-body text-slate">Admin is for the Director and IM Staff.</p>
+          {!me.signedIn && (
+            <Link href="/" className="self-start bg-ink px-6 py-3 text-[15px] font-semibold text-paper">
+              Sign in
+            </Link>
+          )}
+        </Body>
+      </>
+    );
+  }
 
   return (
     <>
@@ -32,55 +146,58 @@ export function AdminView() {
         {reports.length > 0 && tab === "People" && (
           <div className="flex items-center gap-2.5 bg-alert-tint px-3.5 py-3 text-sm font-semibold text-alert">
             <span className="grow">
-              {reports.length === 1 ? "1 post was" : `${reports.length} posts were`} reported today
+              {reports.length === 1 ? "1 post is" : `${reports.length} posts are`} reported
             </span>
             <button type="button" onClick={() => setTab("Reports")} className="underline">
               Review
             </button>
           </div>
         )}
+        {error && (
+          <p role="alert" className="bg-alert-tint px-3.5 py-3 text-sm font-semibold text-alert">
+            {error}
+          </p>
+        )}
 
         {tab === "People" && (
           <>
             <SectionLabel className="mt-3">Who can post ({people.length})</SectionLabel>
-            {people.length === 0 && <p className="py-3 text-slate">Nobody has been added yet.</p>}
+            {lists && people.length === 0 && <p className="py-3 text-slate">Nobody has been added yet.</p>}
             {people.map((p) => (
-              <SlideAway
-                key={p.id}
-                leaving={leaving.includes(p.id)}
-                onGone={() => setGone((g) => [...g, p.id])}
-              >
-              <div className="flex items-center gap-3 py-2.5">
-                <div className="flex size-10 shrink-0 items-center justify-center bg-ink font-display font-bold text-augie-gold">
-                  {p.initials}
+              <SlideAway key={p.id} leaving={leaving.includes(p.id)} onGone={() => setGone((g) => [...g, p.id])}>
+                <div className="flex items-center gap-3 py-2.5">
+                  <div className="flex size-10 shrink-0 items-center justify-center bg-ink font-display font-bold text-augie-gold">
+                    {p.initials}
+                  </div>
+                  <div className="grow">
+                    <div className="text-[15px] font-semibold">{p.name}</div>
+                    <div className="text-meta text-slate">{p.org}</div>
+                  </div>
+                  <div className="text-right">
+                    <div className="font-display text-label font-bold text-augie-navy uppercase">{p.role}</div>
+                    {isDirector && p.id !== me.userId && (
+                      <HoldToConfirm
+                        label="Remove"
+                        className="-mr-2 text-meta"
+                        onConfirm={() => act(p.id, () => removePoster(p.id))}
+                      />
+                    )}
+                  </div>
                 </div>
-                <div className="grow">
-                  <div className="text-[15px] font-semibold">{p.name}</div>
-                  <div className="text-meta text-slate">{p.org}</div>
-                </div>
-                <div className="text-right">
-                  <div className="font-display text-label font-bold text-augie-navy uppercase">{p.role}</div>
-                  <HoldToConfirm
-                    label="Remove"
-                    className="-mr-2 text-meta"
-                    onConfirm={() => setLeaving((l) => [...l, p.id])}
-                  />
-                </div>
-              </div>
               </SlideAway>
             ))}
-            {people.length > 0 && <p className="text-meta text-slate">Press and hold Remove to take someone off.</p>}
-            <button
-              type="button"
-              onClick={() => setNote("Adding people needs sign-in, which isn't built yet.")}
-              className="mt-3.5 flex items-center justify-center bg-ink py-3 text-[15px] font-semibold text-paper"
-            >
-              Add Exec or IM Staff
-            </button>
-            {note && (
-              <p role="status" className="mt-2 text-meta text-slate">
-                {note}
-              </p>
+            {isDirector && people.length > 1 && (
+              <p className="text-meta text-slate">Press and hold Remove to take someone off.</p>
+            )}
+            {isDirector ? (
+              <AddPerson
+                onAdded={() => {
+                  reload();
+                  reloadMe();
+                }}
+              />
+            ) : (
+              <p className="mt-3 text-meta text-slate">Only the Director can add or remove people.</p>
             )}
           </>
         )}
@@ -90,31 +207,23 @@ export function AdminView() {
             <SectionLabel className="mt-1">Open reports ({reports.length})</SectionLabel>
             {reports.length === 0 && <p className="py-3 text-slate">No open reports.</p>}
             {reports.map((r) => (
-              <SlideAway
-                key={r.id}
-                leaving={leaving.includes(r.id)}
-                onGone={() => setGone((g) => [...g, r.id])}
-              >
-              <div className="flex flex-col gap-1 py-3">
-                <div className="font-display text-event font-bold">{r.post}</div>
-                <div className="text-sm text-slate">
-                  {r.reason}, from {r.from.toLowerCase()}
+              <SlideAway key={r.id} leaving={leaving.includes(r.id)} onGone={() => setGone((g) => [...g, r.id])}>
+                <div className="flex flex-col gap-1 py-3">
+                  <div className="font-display text-event font-bold">{r.post}</div>
+                  <div className="text-sm text-slate">
+                    {r.reason}, from {r.from}
+                  </div>
+                  <div className="mt-1 flex items-center gap-5 text-sm font-semibold">
+                    <HoldToConfirm
+                      label="Remove post"
+                      className="-ml-2"
+                      onConfirm={() => act(r.id, () => removeReportedPost(r.eventId), refreshCatalog)}
+                    />
+                    <button type="button" onClick={() => act(r.id, () => dismissReport(r.id))} className="py-1 text-augie-navy">
+                      Dismiss
+                    </button>
+                  </div>
                 </div>
-                <div className="mt-1 flex items-center gap-5 text-sm font-semibold">
-                  <HoldToConfirm
-                    label="Remove post"
-                    className="-ml-2"
-                    onConfirm={() => setLeaving((l) => [...l, r.id])}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setLeaving((l) => [...l, r.id])}
-                    className="py-1 text-augie-navy"
-                  >
-                    Dismiss
-                  </button>
-                </div>
-              </div>
               </SlideAway>
             ))}
           </>
