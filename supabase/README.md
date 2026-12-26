@@ -9,6 +9,7 @@ per step, run in order:
 4. `..._poster_storage.sql` – the public `posters` image bucket
 5. `..._seed_rec_sports.sql` – Rec Sports, which runs every IM
 6. `..._table_grants.sql` – table access for signed-out and signed-in visitors
+7. `..._profile_names.sql` – first and last names, asked for at first sign-in
 
 ## Running it
 
