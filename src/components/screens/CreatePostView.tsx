@@ -18,6 +18,7 @@ import { markJustPosted } from "@/lib/local-posts";
 import { orgLabel } from "@/lib/data";
 import { canPostFor, useMe } from "@/lib/me";
 import { browserClient } from "@/lib/supabase/browser";
+import { httpsLink, signupLabel } from "@/lib/links";
 import { refreshCatalog } from "@/lib/actions";
 import Link from "next/link";
 import { useCatalog } from "@/components/data/CatalogProvider";
@@ -112,7 +113,13 @@ export function CreatePostView() {
   // What's still empty. Shown only after a first try at Publish, and it
   // updates as the fields get filled in.
   const missing = [!title.trim() && "title", !date && "date", !time && "time", !place.trim() && "place"].filter(Boolean);
-  const wrong = date && !inRange(date) ? "Check the year in the date." : "";
+  const signupUrl = httpsLink(link);
+  const wrong =
+    date && !inRange(date)
+      ? "Check the year in the date."
+      : link.trim() && !signupUrl
+        ? "Use a full link that starts with https://"
+        : "";
   const error =
     saveError || fileError || (tried && (missing.length ? `Add the ${missing.join(", ")} before publishing.` : wrong));
 
@@ -155,8 +162,8 @@ export function CreatePostView() {
           ends_at: fromCentral(addHours(startsAt, 2)),
           location: place.trim(),
           description: details.trim(),
-          signup_url: link.trim(),
-          signup_label: !isIm ? "RSVP" : link.includes("imleagues") ? "Sign up on IMLeagues" : "Sign up",
+          signup_url: signupUrl ?? "",
+          signup_label: signupLabel(org.type, signupUrl),
         })
         .select("id")
         .single();

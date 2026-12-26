@@ -8,6 +8,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { publicClient } from "./supabase/public";
 import { inRange } from "./dates";
+import { httpsLink, imleaguesLink, posterFile, signupLabel } from "./links";
 import { EMPTY_CATALOG, type Catalog, type EventPost, type Im, type Org, type OrgType } from "./data";
 
 // Database timestamps → "2027-01-21T20:00" in Rock Island time, the format
@@ -82,7 +83,6 @@ type EventRow = {
   description: string;
   signup_by: string | null;
   signup_url: string;
-  signup_label: string;
   like_count: number;
 };
 
@@ -112,7 +112,7 @@ const toIm = (r: ImRow): Im => ({
   season: r.season,
   games: r.games,
   teams: r.teams,
-  imleaguesUrl: r.imleagues_url ?? undefined,
+  imleaguesUrl: imleaguesLink(r.imleagues_url),
 });
 
 function toEvent(r: EventRow, orgs: Map<string, Org>, ims: Map<string, Im>): EventPost | null {
@@ -125,12 +125,14 @@ function toEvent(r: EventRow, orgs: Map<string, Org>, ims: Map<string, Im>): Eve
     console.error(`Skipped event ${r.id}: its dates can't be shown.`);
     return null;
   }
+  // Links and posters that don't pass the checks in links.ts are left off.
+  const signupUrl = httpsLink(r.signup_url);
   const im = r.im_id ? ims.get(r.im_id) : undefined;
   return {
     id: r.id,
     title: r.title,
     posterTitle: [r.poster_line1 || r.title, r.poster_line2],
-    poster: r.poster_url ?? undefined,
+    poster: posterFile(r.poster_url) ? (r.poster_url ?? undefined) : undefined,
     orgSlug: org.slug,
     orgName: org.name,
     orgType: org.type,
@@ -143,8 +145,8 @@ function toEvent(r: EventRow, orgs: Map<string, Org>, ims: Map<string, Im>): Eve
     teams: r.teams ?? undefined,
     blurb: r.description,
     signupBy: toCentral(r.signup_by),
-    signupUrl: r.signup_url,
-    signupLabel: r.signup_label,
+    signupUrl: signupUrl ?? "",
+    signupLabel: signupLabel(org.type, signupUrl),
     likes: r.like_count,
   };
 }
