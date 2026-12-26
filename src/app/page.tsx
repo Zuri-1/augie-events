@@ -1,11 +1,11 @@
 // SIGN IN (/), the first screen
 // Why it exists: the first thing a student sees. It says what the app is in
 // one line, shows it's Augustana's (campus photo, seal, Viking), and has one
-// button: sign in with an Augustana email.
-// Real Google sign-in isn't built yet, so Log in just opens the feed.
+// way in: sign in with an Augustana account (Google or an email link).
+import { Suspense } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { Logo } from "@/components/shell/Logo";
+import { SignInForm } from "@/components/screens/SignInForm";
 
 export default function SignInPage() {
   return (
@@ -36,12 +36,10 @@ export default function SignInPage() {
           Every IM and club event on campus, in one feed. No more digging through Gmail.
         </p>
 
-        <Link
-          href="/feed"
-          className="mt-[26px] flex items-center justify-center bg-augie-gold py-[15px] text-base font-semibold text-ink"
-        >
-          Log in
-        </Link>
+        {/* Suspense: the form reads ?error= from the URL, known only in the browser. */}
+        <Suspense fallback={<div className="mt-[26px] h-[160px]" />}>
+          <SignInForm />
+        </Suspense>
         <p className="mt-3.5 text-center text-meta text-soft">Students read and follow. Execs and IM Staff post.</p>
       </main>
     </div>

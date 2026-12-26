@@ -5,11 +5,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { isStaff, useMe, type Me } from "@/lib/me";
 import {
   Bell,
   CalendarBlank,
   Compass,
   House,
+  PlusSquare,
   ShieldCheck,
   User,
   type Icon,
@@ -20,6 +22,7 @@ type NavItem = {
   label: string;
   icon: Icon;
   onPhone: boolean; // phone tab bar has 4 tabs (DESIGN.md §5)
+  show?: (me: Me) => boolean; // only for some roles
 };
 
 const NAV_ITEMS: NavItem[] = [
@@ -28,8 +31,15 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/calendar", label: "Calendar", icon: CalendarBlank, onPhone: true },
   { href: "/alerts", label: "Alerts", icon: Bell, onPhone: false },
   { href: "/me", label: "Me", icon: User, onPhone: true },
-  // Director only. Shown here because the sample viewer can preview every role.
-  { href: "/admin", label: "Admin", icon: ShieldCheck, onPhone: false },
+  // Posters and admins only. The database enforces the same rules.
+  { href: "/post/new", label: "New post", icon: PlusSquare, onPhone: false, show: isStaff },
+  {
+    href: "/admin",
+    label: "Admin",
+    icon: ShieldCheck,
+    onPhone: false,
+    show: (me) => me.role === "director" || me.role === "im_staff",
+  },
 ];
 
 // Which tab a page belongs to, e.g. a club page lives under Explore.
@@ -44,9 +54,10 @@ function isActive(href: string, pathname: string | null) {
 /* ---------- Desktop sidebar links ---------- */
 
 export function SidebarLinks({ pathname }: { pathname: string | null }) {
+  const me = useMe();
   return (
     <ul className="flex flex-col gap-1">
-      {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+      {NAV_ITEMS.filter((item) => !item.show || item.show(me)).map(({ href, label, icon: Icon }) => {
         const active = isActive(href, pathname);
         return (
           <li key={href}>

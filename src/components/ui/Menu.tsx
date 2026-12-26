@@ -10,7 +10,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { HEADER_ICON } from "./blocks";
 
-export type MenuItem = { label: string; href: string; tone?: "alert" };
+export type MenuItem = { label: string; href: string; tone?: "alert"; onSelect?: () => void };
 
 export function Menu({
   label,
@@ -88,7 +88,10 @@ export function Menu({
             role="menuitem"
             href={item.href}
             tabIndex={open ? 0 : -1}
-            onClick={() => setOpen(false)}
+            onClick={() => {
+              setOpen(false);
+              item.onSelect?.();
+            }}
             className={`block px-4 py-3 text-[15px] font-semibold hover:bg-mist focus-visible:bg-mist ${
               item.tone === "alert" ? "text-alert" : ""
             }`}

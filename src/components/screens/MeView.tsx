@@ -10,7 +10,7 @@ import { Menu } from "@/components/ui/Menu";
 import { HeaderTabs } from "@/components/ui/Tabs";
 import { WIDE, Body, EventRow, Mark, initials } from "@/components/ui/blocks";
 import { useCatalog } from "@/components/data/CatalogProvider";
-import { useMe } from "@/lib/me";
+import { isStaff, signOut, useMe } from "@/lib/me";
 import { dayKey } from "@/lib/dates";
 import { useAllEvents } from "@/lib/local-posts";
 import { useToday } from "@/lib/today";
@@ -46,10 +46,11 @@ export function MeView() {
             label="Settings"
             icon={<GearSix size={22} aria-hidden />}
             items={[
-              // Sample-only shortcuts so you can see the Exec and Director screens.
-              { label: "New post (IM Staff view)", href: "/post/new" },
-              { label: "Admin (Director view)", href: "/admin" },
-              { label: "Log out", href: "/", tone: "alert" },
+              ...(isStaff(me) ? [{ label: "New post", href: "/post/new" }] : []),
+              ...(me.role === "director" || me.role === "im_staff" ? [{ label: "Admin", href: "/admin" }] : []),
+              me.signedIn
+                ? { label: "Log out", href: "/", tone: "alert" as const, onSelect: signOut }
+                : { label: "Sign in", href: "/" },
             ]}
           />
         </div>

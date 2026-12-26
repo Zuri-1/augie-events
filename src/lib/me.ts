@@ -1,18 +1,22 @@
-// The visitor's own likes, saves and follows.
-// Signed in (once Google sign-in exists): read from and written to the
-// likes / saves / follows tables. Row Level Security only lets each
-// student touch their own rows.
-// Signed out (everyone, for now): taps still work but only last until a
-// refresh, same as before the database.
+// Who is signed in, what they're allowed to do, and their own likes, saves
+// and follows.
+// Signed in: read from and written to the likes / saves / follows tables.
+// Row Level Security only lets each student touch their own rows.
+// Signed out: taps still work but only last until a refresh.
 
 import { useSyncExternalStore } from "react";
 import { browserClient } from "./supabase/browser";
-import { PLACEHOLDER_NAME } from "./data";
+import { PLACEHOLDER_NAME, type Org } from "./data";
+
+export type DbRole = "student" | "exec" | "im_staff" | "director";
 
 export type Me = {
   signedIn: boolean;
   userId: string | null;
   name: string;
+  email: string | null;
+  role: DbRole;
+  execOf: string[]; // slugs of the clubs this person is an Exec of
   liked: string[]; // event ids
   saved: string[]; // event ids
   following: string[]; // group slugs
@@ -23,6 +27,9 @@ const SIGNED_OUT: Me = {
   signedIn: false,
   userId: null,
   name: PLACEHOLDER_NAME,
+  email: null,
+  role: "student",
+  execOf: [],
   liked: [],
   saved: [],
   following: [],
@@ -47,22 +54,28 @@ async function load() {
     set({ ...SIGNED_OUT, addedToCalendar: me.addedToCalendar });
     return;
   }
-  const [profile, likes, saves, follows] = await Promise.all([
-    db.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
+  const [profile, likes, saves, follows, execs] = await Promise.all([
+    db.from("profiles").select("full_name, role").eq("id", user.id).maybeSingle(),
     db.from("likes").select("event_id"),
     db.from("saves").select("event_id"),
     db.from("follows").select("org:orgs (slug)"),
+    db.from("org_execs").select("org:orgs (slug)").eq("user_id", user.id),
   ]);
+  const slugs = (rows: { org: unknown }[] | null) =>
+    (rows ?? []).flatMap((r) => {
+      const org = r.org as { slug: string } | null;
+      return org ? [org.slug] : [];
+    });
   set({
     signedIn: true,
     userId: user.id,
-    name: profile.data?.full_name ?? user.email ?? PLACEHOLDER_NAME,
+    name: profile.data?.full_name || user.email?.split("@")[0] || PLACEHOLDER_NAME,
+    email: user.email ?? null,
+    role: (profile.data?.role as DbRole | undefined) ?? "student",
+    execOf: slugs(execs.data),
     liked: (likes.data ?? []).map((r) => r.event_id as string),
     saved: (saves.data ?? []).map((r) => r.event_id as string),
-    following: (follows.data ?? []).flatMap((r) => {
-      const org = r.org as unknown as { slug: string } | null;
-      return org ? [org.slug] : [];
-    }),
+    following: slugs(follows.data),
   });
 }
 
@@ -136,3 +149,25 @@ export function setFollowing(org: { id: string; slug: string }, on: boolean) {
 export function markAddedToCalendar(eventId: string) {
   set({ addedToCalendar: toggled(me.addedToCalendar, eventId, true) });
 }
+
+/** Can this person post and edit events for this group? (Same rule as the database.) */
+export function canPostFor(me: Me, org: Pick<Org, "slug" | "type">) {
+  if (me.role === "director") return true;
+  if (me.role === "im_staff") return org.type === "im";
+  if (me.role === "exec") return me.execOf.includes(org.slug);
+  return false;
+}
+
+/** Can this person remove this group's events? IM Staff can remove any post. */
+export const canRemoveFor = (me: Me, org: Pick<Org, "slug" | "type">) =>
+  me.role === "im_staff" || canPostFor(me, org);
+
+export const isStaff = (me: Me) => me.role !== "student";
+
+export async function signOut() {
+  await browserClient()?.auth.signOut();
+  set({ ...SIGNED_OUT });
+}
+
+/** Reload after a change made elsewhere (e.g. the Director changed roles). */
+export const reloadMe = () => load();
