@@ -30,10 +30,27 @@ tables already exist.
 Only `@augustana.edu` Google accounts can sign in; anyone else is turned away
 by the database itself.
 
+## Sign-in settings (Supabase → Authentication)
+
+- **URL Configuration:** Site URL `http://localhost:3000` for now (your Vercel
+  address once it's live). Add `http://localhost:3000/**` and your Vercel
+  address with `/**` to Redirect URLs.
+- **Email** (on by default): students get a one-tap sign-in link. Supabase's
+  built-in mailer only sends a few emails an hour, fine for testing. Before
+  launch, add your own SMTP under Authentication → Emails.
+- **Google:**
+  1. In Google Cloud Console → APIs & Services → Credentials, create an
+     OAuth client ID of type *Web application*.
+  2. Authorized redirect URI: `https://<your-project>.supabase.co/auth/v1/callback`
+     (Supabase shows the exact one on its Google provider page).
+  3. Paste the client ID and secret into Supabase → Authentication →
+     Sign In / Providers → Google, and turn it on.
+  The app asks Google for Augustana accounts only, and the database refuses
+  any email that isn't @augustana.edu either way.
+
 ## Making the first Director
 
-After you sign in once (when Google sign-in is built), run this in the SQL
-Editor with your own email:
+After you sign in once, run this in the SQL Editor with your own email:
 
 ```sql
 update public.profiles set role = 'director' where email = 'you@augustana.edu';
