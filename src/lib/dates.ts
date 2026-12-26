@@ -95,3 +95,21 @@ export function monthName(iso: string) {
     timeZone: "UTC",
   });
 }
+
+/**
+ * "2027-01-21T20:00" in Rock Island time → an exact moment for the database
+ * ("2027-01-22T02:00:00.000Z"). Handles daylight saving.
+ */
+export function fromCentral(local: string) {
+  const p = parts(local);
+  const asUtc = Date.UTC(p.y, p.m - 1, p.d, p.hh, p.mm);
+  // How far Chicago is behind UTC at about that moment (5 or 6 hours).
+  const offsetAt = (ms: number) => {
+    const f = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", timeZoneName: "longOffset" });
+    const name = f.formatToParts(new Date(ms)).find((x) => x.type === "timeZoneName")?.value ?? "GMT-06:00";
+    const m = name.match(/GMT([+-])(\d{2}):(\d{2})/);
+    return m ? (m[1] === "-" ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3])) : -360;
+  };
+  const first = asUtc - offsetAt(asUtc) * 60_000;
+  return new Date(asUtc - offsetAt(first) * 60_000).toISOString();
+}

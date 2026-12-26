@@ -49,8 +49,7 @@ function FeedPost({ event: e, justPosted = false }: { event: EventPost; justPost
     <article id={`post-${e.id}`} className="flex scroll-mt-6 flex-col gap-3">
       {justPosted && (
         <p role="status" className="bg-ink px-4 py-3 text-sm text-paper">
-          <b className="font-display font-bold text-augie-gold uppercase">Posted.</b> Only this browser can see it until the
-          database is set up.
+          <b className="font-display font-bold text-augie-gold uppercase">Posted.</b> Everyone can see it now.
         </p>
       )}
       <Link href={`/events/${e.id}`} className="text-ink">

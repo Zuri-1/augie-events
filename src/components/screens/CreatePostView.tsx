@@ -3,17 +3,23 @@
 // New post form. Execs and IM Staff upload the poster (usually from the
 // graphic design team) and fill in a few fields. Those fields are what build
 // the date rows in the feed and calendar, so nobody types a list by hand.
-// For now Publish keeps the post in this browser only (src/lib/local-posts.ts).
+// Publish uploads the poster and saves the event to Supabase. Only Execs (for
+// their own clubs), IM Staff (for IMs) and the Director can post; the
+// database checks this too.
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ImageSquare } from "@phosphor-icons/react/ssr";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { Body, EventSummary, PosterArt, WIDE } from "@/components/ui/blocks";
-import { addHours } from "@/lib/dates";
+import { addHours, fromCentral } from "@/lib/dates";
 import { useToday } from "@/lib/today";
-import { addLocalPost, markJustPosted } from "@/lib/local-posts";
-import { orgLabel, type EventPost } from "@/lib/data";
+import { markJustPosted } from "@/lib/local-posts";
+import { orgLabel } from "@/lib/data";
+import { canPostFor, useMe } from "@/lib/me";
+import { browserClient } from "@/lib/supabase/browser";
+import { refreshCatalog } from "@/lib/actions";
+import Link from "next/link";
 import { useCatalog } from "@/components/data/CatalogProvider";
 
 const INPUT = "h-[46px] w-full bg-mist px-3 text-body text-ink outline-none focus:ring-2 focus:ring-augie-navy";
@@ -40,14 +46,14 @@ function Field({
   );
 }
 
-/** Shrink a big poster photo so it fits in the browser's storage. */
+/** Shrink a big poster photo to 1400px wide so it uploads fast on phone data. */
 async function shrinkImage(file: File): Promise<string> {
   const url = URL.createObjectURL(file);
   try {
     const img = new window.Image();
     img.src = url;
     await img.decode();
-    const scale = Math.min(1, 900 / img.naturalWidth);
+    const scale = Math.min(1, 1400 / img.naturalWidth);
     const canvas = document.createElement("canvas");
     canvas.width = Math.round(img.naturalWidth * scale);
     canvas.height = Math.round(img.naturalHeight * scale);
@@ -57,9 +63,6 @@ async function shrinkImage(file: File): Promise<string> {
     URL.revokeObjectURL(url);
   }
 }
-
-/** An id for a post kept in this browser, e.g. "local-m4x9k2". */
-const newLocalId = () => `local-${Date.now().toString(36)}`;
 
 function splitTitle(title: string): [string, string] {
   const words = title.trim().split(/\s+/);
@@ -75,14 +78,21 @@ export function CreatePostView() {
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [place, setPlace] = useState("");
-  const [group, setGroup] = useState("rec-sports");
+  const [picked, setGroup] = useState("");
+  const [imId, setImId] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
   const [link, setLink] = useState("");
   const [details, setDetails] = useState("");
   const [preview, setPreview] = useState(false);
   const [fileError, setFileError] = useState("");
   const [tried, setTried] = useState(false);
 
-  const { orgs } = useCatalog();
+  const me = useMe();
+  const catalog = useCatalog();
+  // Only the groups this person may post for.
+  const orgs = catalog.orgs.filter((o) => canPostFor(me, o));
+  const group = picked || orgs[0]?.slug || "";
   const org = orgs.find((o) => o.slug === group);
   const today = useToday();
   // Until a date is picked, the preview shows today at 7 PM.
@@ -102,34 +112,64 @@ export function CreatePostView() {
   // What's still empty. Shown only after a first try at Publish, and it
   // updates as the fields get filled in.
   const missing = [!title.trim() && "title", !date && "date", !time && "time", !place.trim() && "place"].filter(Boolean);
-  const error = fileError || (tried && missing.length ? `Add the ${missing.join(", ")} before publishing.` : "");
+  const error = saveError || fileError || (tried && missing.length ? `Add the ${missing.join(", ")} before publishing.` : "");
 
-  function publish() {
+  async function publish() {
     if (missing.length) {
       setTried(true);
       setPreview(false);
       return;
     }
-    const isIm = org?.type === "im";
-    const post: EventPost = {
-      id: newLocalId(),
-      title: title.trim(),
-      posterTitle: splitTitle(title),
-      poster,
-      orgSlug: group,
-      orgName: org?.name ?? "",
-      orgType: org?.type ?? "club",
-      start: `${date}T${time}`,
-      end: addHours(`${date}T${time}`, 2),
-      location: place.trim(),
-      blurb: details.trim(),
-      signupUrl: link.trim(),
-      signupLabel: !isIm ? "RSVP" : link.includes("imleagues") ? "Sign up on IMLeagues" : "Sign up",
-      likes: 0,
-    };
-    addLocalPost(post);
-    markJustPosted(post.id);
-    router.push("/feed");
+    const db = browserClient();
+    if (!db || !me.userId || !org) return;
+    setSaving(true);
+    setSaveError("");
+    try {
+      // 1. The poster goes to the public "posters" bucket, in a folder per person.
+      let posterUrl: string | null = null;
+      if (poster) {
+        const blob = await (await fetch(poster)).blob();
+        const path = `${me.userId}/${crypto.randomUUID()}.jpg`;
+        const up = await db.storage.from("posters").upload(path, blob, { contentType: "image/jpeg" });
+        if (up.error) throw up.error;
+        posterUrl = db.storage.from("posters").getPublicUrl(path).data.publicUrl;
+      }
+
+      // 2. The event row. Row Level Security refuses it unless you can post for this group.
+      const isIm = org.type === "im";
+      const startsAt = `${date}T${time}`;
+      const [line1, line2] = splitTitle(title);
+      const { data, error } = await db
+        .from("events")
+        .insert({
+          org_id: org.id,
+          im_id: isIm && imId ? imId : null,
+          author_id: me.userId,
+          title: title.trim(),
+          poster_line1: line1,
+          poster_line2: line2,
+          poster_url: posterUrl,
+          starts_at: fromCentral(startsAt),
+          ends_at: fromCentral(addHours(startsAt, 2)),
+          location: place.trim(),
+          description: details.trim(),
+          signup_url: link.trim(),
+          signup_label: !isIm ? "RSVP" : link.includes("imleagues") ? "Sign up on IMLeagues" : "Sign up",
+        })
+        .select("id")
+        .single();
+      if (error) throw error;
+
+      // 3. Clear the cached lists so the feed shows it now.
+      await refreshCatalog();
+      markJustPosted(data.id);
+      router.push("/feed");
+    } catch (e) {
+      setSaving(false);
+      setSaveError(
+        `Couldn't publish: ${e instanceof Error ? e.message : "something went wrong"}. Nothing was posted.`,
+      );
+    }
   }
 
   // The post exactly as it will look in the feed.
@@ -139,6 +179,26 @@ export function CreatePostView() {
       <PosterArt event={{ ...draft, start }} kicker={orgLabel(org)} />
     </div>
   );
+
+  if (!orgs.length) {
+    return (
+      <>
+        <ScreenHeader title="New post" backHref="/feed" />
+        <Body className="gap-4">
+          <p className="text-body text-slate lg:max-w-xl">
+            {me.signedIn
+              ? "Only Execs, IM Staff and the Director can post. Ask the Director to add you."
+              : "Sign in with your Augustana account to post."}
+          </p>
+          {!me.signedIn && (
+            <Link href="/" className="self-start bg-ink px-6 py-3 text-[15px] font-semibold text-paper">
+              Sign in
+            </Link>
+          )}
+        </Body>
+      </>
+    );
+  }
 
   return (
     <>
@@ -230,6 +290,18 @@ export function CreatePostView() {
                   ))}
                 </select>
               </Field>
+              {org?.type === "im" && catalog.ims.length > 0 && (
+                <Field id="im" label="Which IM (optional)">
+                  <select id="im" value={imId} onChange={(e) => setImId(e.target.value)} className={INPUT}>
+                    <option value="">Not one league</option>
+                    {catalog.ims.map((i) => (
+                      <option key={i.id} value={i.id}>
+                        {i.name}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              )}
               <Field id="u" label="Sign-up or RSVP link (optional)" hint="For IMs, paste the IMLeagues page.">
                 <input id="u" type="url" value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://www.imleagues.com/..." className={INPUT} />
               </Field>
@@ -268,9 +340,10 @@ export function CreatePostView() {
           <button
             type="button"
             onClick={publish}
-            className="flex flex-1 items-center justify-center bg-ink py-3 text-[15px] font-semibold text-paper hover:bg-augie-navy lg:max-w-[calc(100%-464px)] lg:py-4 lg:text-base"
+            disabled={saving}
+            className="flex flex-1 items-center justify-center bg-ink py-3 disabled:opacity-60 text-[15px] font-semibold text-paper hover:bg-augie-navy lg:max-w-[calc(100%-464px)] lg:py-4 lg:text-base"
           >
-            Publish
+            {saving ? "Publishing" : "Publish"}
           </button>
         </div>
       </div>
