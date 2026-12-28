@@ -17,6 +17,7 @@ export type Me = {
   email: string | null;
   needsName: boolean; // signed in but hasn't told us their first and last name yet
   role: DbRole;
+  officerEmails: boolean; // reminders for club officers, on unless they turned them off
   execOf: string[]; // slugs of the clubs this person is an Exec of
   liked: string[]; // event ids
   saved: string[]; // event ids
@@ -31,6 +32,7 @@ const SIGNED_OUT: Me = {
   email: null,
   needsName: false,
   role: "student",
+  officerEmails: true,
   execOf: [],
   liked: [],
   saved: [],
@@ -65,6 +67,7 @@ async function load() {
   ]);
   // Asked separately so a database without the name columns yet still works.
   const names = await db.from("profiles").select("first_name, last_name").eq("id", user.id).maybeSingle();
+  const emails = await db.from("profiles").select("officer_emails").eq("id", user.id).maybeSingle();
   const slugs = (rows: { org: unknown }[] | null) =>
     (rows ?? []).flatMap((r) => {
       const org = r.org as { slug: string } | null;
@@ -77,6 +80,7 @@ async function load() {
     email: user.email ?? null,
     needsName: !names.error && Boolean(names.data) && !(names.data?.first_name && names.data?.last_name),
     role: (profile.data?.role as DbRole | undefined) ?? "student",
+    officerEmails: emails.data?.officer_emails ?? true,
     execOf: slugs(execs.data),
     liked: (likes.data ?? []).map((r) => r.event_id as string),
     saved: (saves.data ?? []).map((r) => r.event_id as string),
@@ -188,6 +192,15 @@ export async function saveName(first: string, last: string): Promise<string> {
   if (error) return error.message;
   set({ name: `${first.trim()} ${last.trim()}`, needsName: false });
   return "";
+}
+
+/** Turn the officer reminder emails on or off. Flips back if it couldn't save. */
+export async function setOfficerEmails(on: boolean) {
+  const db = browserClient();
+  if (!db || !me.userId) return;
+  set({ officerEmails: on });
+  const { error } = await db.from("profiles").update({ officer_emails: on }).eq("id", me.userId);
+  if (error) set({ officerEmails: !on });
 }
 
 /** The name from Google, if any, split for the name form. */

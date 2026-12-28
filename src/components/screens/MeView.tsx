@@ -10,7 +10,7 @@ import { Menu } from "@/components/ui/Menu";
 import { HeaderTabs } from "@/components/ui/Tabs";
 import { WIDE, Body, EventRow, Mark, initials } from "@/components/ui/blocks";
 import { useCatalog } from "@/components/data/CatalogProvider";
-import { isStaff, signOut, useMe } from "@/lib/me";
+import { isStaff, setOfficerEmails, signOut, useMe } from "@/lib/me";
 import { dayKey } from "@/lib/dates";
 import { useAllEvents } from "@/lib/local-posts";
 import { useToday } from "@/lib/today";
@@ -93,6 +93,23 @@ export function MeView() {
           <h2 className="font-display text-xl font-bold uppercase">Run a club or IM?</h2>
           <p className="text-sm text-soft">The Director gives Execs and IM Staff posting access. Ask them to add you.</p>
         </div>
+
+        {me.execOf.length > 0 && (
+          <label className="mt-5 flex items-start gap-3">
+            <input
+              type="checkbox"
+              checked={me.officerEmails}
+              onChange={(e) => setOfficerEmails(e.target.checked)}
+              className="mt-1 size-5 shrink-0 accent-ink"
+            />
+            <span>
+              <span className="block text-[15px] font-semibold">Officer emails</span>
+              <span className="block text-meta text-slate">
+                A reminder the day before your club&apos;s events, and a nudge when nothing is posted.
+              </span>
+            </span>
+          </label>
+        )}
 
         <div className="mt-auto flex items-center gap-3 pt-8">
           <Image src="/brand/seal-navy.png" alt="Augustana College seal" width={44} height={44} />
