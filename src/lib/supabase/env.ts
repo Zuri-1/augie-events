@@ -1,7 +1,7 @@
 // The two Supabase values the browser is allowed to see. Both are public by
 // design: the publishable key only gets what Row Level Security allows.
 // The secret key (SUPABASE_SECRET_KEY) is never read here or anywhere in
-// the browser; nothing in the app needs it yet.
+// the browser; only the daily email job uses it (admin.ts).
 
 export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 export const SUPABASE_PUBLISHABLE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
