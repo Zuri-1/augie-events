@@ -29,5 +29,6 @@ Then open http://localhost:3000. To try it on a phone, open
 - `src/components/screens/` – the body of each screen.
 - `src/components/ui/` and `src/components/shell/` – shared pieces and the sidebar / tab bar.
 - `src/app/globals.css` – colors, fonts and type sizes.
+- `src/app/api/cron/officer-emails/` – the daily emails to club officers (`src/lib/officer-emails.ts` has the wording).
 - `DESIGN.md` – the design rules.
 - `supabase/migrations/` – the database: tables and who can do what.

@@ -16,12 +16,14 @@ per step, run in order:
 11. `..._date_limits.sql` – no impossible dates
 12. `..._link_and_poster_checks.sql` – https links, fixed button labels, posters from our own storage
 13. `..._poster_cleanup.sql` – lets the app delete a poster with its post
+14. `..._execs_before_sign_in.sql` – add Execs who haven't signed in yet; they get access at their first sign-in
+15. `..._officer_emails.sql` – the email on/off choice and a record of what was sent
 
 ## Running it
 
 In the Supabase dashboard open **SQL Editor → New query**, paste each file in
 order and press **Run**. Run files 1 to 5 only once; running them twice fails
-because the tables already exist. Files 6 to 13 are safe to run again.
+because the tables already exist. Files 6 to 15 are safe to run again.
 
 (Later, with the Supabase CLI: `supabase link` then `supabase db push`.)
 
@@ -55,6 +57,31 @@ by the database itself.
      Sign In / Providers → Google, and turn it on.
   The app asks Google for Augustana accounts only, and the database refuses
   any email that isn't @augustana.edu either way.
+
+## Officer emails
+
+Once a day (9 AM in winter, 10 AM in summer) Vercel calls
+`/api/cron/officer-emails`, set in `vercel.json`. It emails Execs:
+
+- **You can now post:** once, when they're added.
+- **Tomorrow:** the day before their club's event.
+- **Anything coming up?** at most once a month, when their club has no upcoming
+  events. Not in December or over the summer, and not in their first month.
+
+Execs turn the last two off on the Me page. Nothing is sent until these are set
+in Vercel → Settings → Environment Variables (then redeploy):
+
+| Name | What it is |
+|---|---|
+| `SUPABASE_SECRET_KEY` | Supabase → Project Settings → API Keys, the secret key |
+| `CRON_SECRET` | any long random text of letters and numbers |
+| `RESEND_API_KEY` | from resend.com |
+| `EMAIL_FROM` | `Augie Events <events@your-domain.com>`, on a domain verified in Resend |
+
+To see how many emails are due without sending any, leave out `RESEND_API_KEY`
+and run the job from Vercel's Cron Jobs page. The answer is in its logs.
+
+Officers' names and emails are private. Never commit a contact list.
 
 ## Finding leftover posters
 
