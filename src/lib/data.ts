@@ -72,6 +72,9 @@ export const PLACEHOLDER_NAME = "Sujay Tuladhar";
 /** People who can post, for the Director's Admin screen. */
 export type Poster = { id: string; name: string; initials: string; org: string; role: Role };
 
+/** An Exec added by email who gets access at their first sign-in. */
+export type WaitingExec = { email: string; orgId: string; org: string };
+
 export type Report = { id: string; eventId: string; post: string; reason: string; from: string };
 
 /* ---------- Labels ---------- */

@@ -11,16 +11,18 @@ import { HeaderTabs } from "@/components/ui/Tabs";
 import { HoldToConfirm, SlideAway } from "@/components/ui/HoldToConfirm";
 import { Body, SectionLabel } from "@/components/ui/blocks";
 import { useCatalog } from "@/components/data/CatalogProvider";
-import { addPoster, dismissReport, removePoster, useAdminLists } from "@/lib/admin";
+import { addPoster, dismissReport, removePoster, removeWaiting, useAdminLists } from "@/lib/admin";
 import { deletePost } from "@/lib/posts";
 import { refreshCatalog } from "@/lib/actions";
 import { reloadMe, useMe } from "@/lib/me";
-import type { Role } from "@/lib/data";
+import type { Role, WaitingExec } from "@/lib/data";
 
 const TABS = ["People", "Reports"] as const;
 type Tab = (typeof TABS)[number];
 
 const INPUT = "h-[46px] w-full bg-mist px-3 text-body text-ink outline-none focus:ring-2 focus:ring-augie-navy";
+
+const waitingKey = (w: WaitingExec) => `${w.orgId} ${w.email}`;
 
 /** Director's form: email + role (+ club for an Exec). */
 function AddPerson({ onAdded }: { onAdded: () => void }) {
@@ -37,9 +39,14 @@ function AddPerson({ onAdded }: { onAdded: () => void }) {
     if (!email.trim().toLowerCase().endsWith("@augustana.edu")) return setNote("Use their @augustana.edu email.");
     if (role === "Exec" && !clubId) return setNote("Add the club first, then its Execs.");
     setBusy(true);
-    const problem = await addPoster(email, role, role === "Exec" ? clubId : undefined);
+    const { problem, waiting } = await addPoster(email, role, role === "Exec" ? clubId : undefined);
     setBusy(false);
-    setNote(problem || `Added ${email.trim()} as ${role}.`);
+    setNote(
+      problem ||
+        (waiting
+          ? `Added ${email.trim()}. They can post once they sign in.`
+          : `Added ${email.trim()} as ${role}.`),
+    );
     if (!problem) {
       setEmail("");
       onAdded();
@@ -92,7 +99,7 @@ function AddPerson({ onAdded }: { onAdded: () => void }) {
       >
         {busy ? "Adding" : "Add"}
       </button>
-      <p className="text-meta text-slate">They need to have signed in once first.</p>
+      {role !== "Exec" && <p className="text-meta text-slate">They need to have signed in once first.</p>}
       {note && (
         <p role="status" className="text-meta font-semibold text-augie-navy">
           {note}
@@ -110,6 +117,7 @@ export function AdminView() {
   const [leaving, setLeaving] = useState<string[]>([]); // rows sliding away
   const [error, setError] = useState("");
   const people = (lists?.people ?? []).filter((p) => !gone.includes(p.id));
+  const waiting = (lists?.waiting ?? []).filter((w) => !gone.includes(waitingKey(w)));
   const reports = (lists?.reports ?? []).filter((r) => !gone.includes(r.id));
   const isDirector = me.role === "director";
 
@@ -187,7 +195,28 @@ export function AdminView() {
                 </div>
               </SlideAway>
             ))}
-            {isDirector && people.length > 1 && (
+            {waiting.length > 0 && <SectionLabel className="mt-5">Waiting to sign in ({waiting.length})</SectionLabel>}
+            {waiting.map((w) => {
+              const key = waitingKey(w);
+              return (
+                <SlideAway key={key} leaving={leaving.includes(key)} onGone={() => setGone((g) => [...g, key])}>
+                  <div className="flex items-center gap-3 py-2.5">
+                    <div className="min-w-0 grow">
+                      <div className="truncate text-[15px] font-semibold">{w.email}</div>
+                      <div className="text-meta text-slate">{w.org}</div>
+                    </div>
+                    {isDirector && (
+                      <HoldToConfirm
+                        label="Remove"
+                        className="-mr-2 text-meta"
+                        onConfirm={() => act(key, () => removeWaiting(w))}
+                      />
+                    )}
+                  </div>
+                </SlideAway>
+              );
+            })}
+            {isDirector && people.length + waiting.length > 1 && (
               <p className="text-meta text-slate">Press and hold Remove to take someone off.</p>
             )}
             {isDirector ? (
