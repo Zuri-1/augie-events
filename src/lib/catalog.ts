@@ -7,30 +7,9 @@
 
 import { cacheLife, cacheTag } from "next/cache";
 import { publicClient } from "./supabase/public";
-import { inRange } from "./dates";
+import { toCentral } from "./dates";
 import { httpsLink, imleaguesLink, posterFile, signupLabel } from "./links";
 import { EMPTY_CATALOG, type Catalog, type EventPost, type Im, type Org, type OrgType } from "./data";
-
-// Database timestamps → "2027-01-21T20:00" in Rock Island time, the format
-// the date helpers in dates.ts expect. Undefined for a missing date, or one
-// the app can't show (Postgres allows "infinity" and the year 20270).
-const CENTRAL = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "America/Chicago",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-});
-
-function toCentral(timestamp: string | null): string | undefined {
-  const date = new Date(timestamp ?? NaN);
-  if (Number.isNaN(date.getTime())) return undefined;
-  const p = Object.fromEntries(CENTRAL.formatToParts(date).map((x) => [x.type, x.value]));
-  const iso = `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
-  return inRange(iso) ? iso : undefined;
-}
 
 const initialsOf = (name: string) =>
   name
