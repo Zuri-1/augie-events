@@ -66,8 +66,8 @@ export type Catalog = { orgs: Org[]; ims: Im[]; events: EventPost[] };
 
 export const EMPTY_CATALOG: Catalog = { orgs: [], ims: [], events: [] };
 
-/** Until Google sign-in exists, every visitor is shown as Sujay. */
-export const PLACEHOLDER_NAME = "Sujay Tuladhar";
+/** The name on Me for anyone who isn't signed in. */
+export const GUEST_NAME = "Guest";
 
 /** People who can post, for the Director's Admin screen. */
 export type Poster = { id: string; name: string; initials: string; org: string; role: Role };

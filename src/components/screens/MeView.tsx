@@ -55,7 +55,9 @@ export function MeView() {
           />
         </div>
         <p className="relative -mt-1.5 text-meta text-soft lg:-mt-3 lg:text-base">
-          {me.following.length
+          {!me.signedIn
+            ? "Sign in to save events and follow clubs"
+            : me.following.length
             ? `Following ${me.following.length} ${me.following.length === 1 ? "club or IM" : "clubs and IMs"}`
             : "Not following any clubs or IMs yet"}
         </p>

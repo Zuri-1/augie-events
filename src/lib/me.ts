@@ -6,7 +6,7 @@
 
 import { useSyncExternalStore } from "react";
 import { browserClient } from "./supabase/browser";
-import { PLACEHOLDER_NAME, type Org } from "./data";
+import { GUEST_NAME, type Org } from "./data";
 
 export type DbRole = "student" | "exec" | "im_staff" | "director";
 
@@ -27,7 +27,7 @@ export type Me = {
 const SIGNED_OUT: Me = {
   signedIn: false,
   userId: null,
-  name: PLACEHOLDER_NAME,
+  name: GUEST_NAME,
   email: null,
   needsName: false,
   role: "student",
@@ -73,7 +73,7 @@ async function load() {
   set({
     signedIn: true,
     userId: user.id,
-    name: profile.data?.full_name || user.email?.split("@")[0] || PLACEHOLDER_NAME,
+    name: profile.data?.full_name || user.email?.split("@")[0] || GUEST_NAME,
     email: user.email ?? null,
     needsName: !names.error && Boolean(names.data) && !(names.data?.first_name && names.data?.last_name),
     role: (profile.data?.role as DbRole | undefined) ?? "student",
@@ -192,7 +192,7 @@ export async function saveName(first: string, last: string): Promise<string> {
 
 /** The name from Google, if any, split for the name form. */
 export function suggestedName(me: Me): [string, string] {
-  if (!me.name || me.name === PLACEHOLDER_NAME || me.name === me.email?.split("@")[0]) return ["", ""];
+  if (!me.name || me.name === GUEST_NAME || me.name === me.email?.split("@")[0]) return ["", ""];
   const [first, ...rest] = me.name.split(" ");
   return [first, rest.join(" ")];
 }
