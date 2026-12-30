@@ -2,7 +2,7 @@
 // and follows.
 // Signed in: read from and written to the likes / saves / follows tables.
 // Row Level Security only lets each student touch their own rows.
-// Signed out: taps still work but only last until a refresh.
+// Signed out: a tap asks them to sign in (components/shell/SignInPrompt.tsx).
 
 import { useSyncExternalStore } from "react";
 import { browserClient } from "./supabase/browser";
@@ -22,6 +22,7 @@ export type Me = {
   saved: string[]; // event ids
   following: string[]; // group slugs
   addedToCalendar: string[]; // event ids, this visit only (Google keeps the real calendar)
+  askToSignIn: boolean; // they tapped Like, Save or Follow while signed out
 };
 
 const SIGNED_OUT: Me = {
@@ -36,10 +37,12 @@ const SIGNED_OUT: Me = {
   saved: [],
   following: [],
   addedToCalendar: [],
+  askToSignIn: false,
 };
 
 let me: Me = SIGNED_OUT;
 let started = false;
+let firstLoad: Promise<void> = Promise.resolve();
 const listeners = new Set<() => void>();
 
 function set(next: Partial<Me>) {
@@ -88,7 +91,7 @@ function subscribe(onChange: () => void) {
   listeners.add(onChange);
   if (!started) {
     started = true;
-    load();
+    firstLoad = load();
     // Sign in / sign out in this or another tab: reload the lists.
     browserClient()?.auth.onAuthStateChange(() => {
       load();
@@ -118,8 +121,10 @@ async function flip(
   on: boolean,
   write: () => PromiseLike<{ error: unknown }> | null,
 ) {
+  // Right after a page opens we may not know yet who this is.
+  if (!me.signedIn) await firstLoad;
+  if (!me.signedIn) return set({ askToSignIn: true });
   set({ [key]: toggled(me[key], value, on) });
-  if (!me.signedIn) return;
   const result = await write();
   if (result?.error) set({ [key]: toggled(me[key], value, !on) });
 }
@@ -150,6 +155,8 @@ export function setFollowing(org: { id: string; slug: string }, on: boolean) {
     return on ? db.from("follows").insert(row) : db.from("follows").delete().match(row);
   });
 }
+
+export const closeSignInPrompt = () => set({ askToSignIn: false });
 
 export function markAddedToCalendar(eventId: string) {
   set({ addedToCalendar: toggled(me.addedToCalendar, eventId, true) });
