@@ -5,9 +5,9 @@ through Gmail. Execs, IM Staff and the Director post; students like, save,
 follow and add events to Google Calendar. Sign-ups stay on IMLeagues (or the
 club's own form) and posts link out to them.
 
-Groups, IMs and events come from Supabase (`src/lib/catalog.ts`). Until
-Google sign-in is built, posts made with New post are kept in the browser they
-were made in, and likes, saves and follows reset on refresh.
+Groups, IMs and events come from Supabase (`src/lib/catalog.ts`). Students sign in
+with their Augustana Google account to like, save and follow. Posts made with
+New post are saved there too.
 
 ## Running it
 
