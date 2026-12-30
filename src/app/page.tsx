@@ -1,7 +1,7 @@
 // SIGN IN (/), the first screen
-// Why it exists: the first thing a student sees. It says what the app is in
-// one line, shows it's Augustana's (campus photo, seal, Viking), and has one
-// way in: sign in with an Augustana Google account.
+// Why it exists: the first thing a student sees. It shows the app's name and
+// that it's Augustana's (campus photo, seal, Viking), and has one way in: sign
+// in with an Augustana Google account.
 import { Suspense } from "react";
 import Image from "next/image";
 import { Logo } from "@/components/shell/Logo";
@@ -31,10 +31,6 @@ export default function SignInPage() {
             <Logo width={112} priority />
           </div>
         </div>
-
-        <p className="mt-[18px] text-[17px] leading-[25px] text-mute">
-          Every IM and club event on campus, in one feed. No more digging through Gmail.
-        </p>
 
         {/* Suspense: the form reads ?error= from the URL, known only in the browser. */}
         <Suspense fallback={<div className="mt-[26px] h-[160px]" />}>
