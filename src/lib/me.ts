@@ -23,6 +23,7 @@ export type Me = {
   following: string[]; // group slugs
   addedToCalendar: string[]; // event ids, this visit only (Google keeps the real calendar)
   askToSignIn: boolean; // they tapped Like, Save or Follow while signed out
+  loggingOut: boolean; // Log out was tapped and hasn't finished yet
 };
 
 const SIGNED_OUT: Me = {
@@ -38,6 +39,7 @@ const SIGNED_OUT: Me = {
   following: [],
   addedToCalendar: [],
   askToSignIn: false,
+  loggingOut: false,
 };
 
 let me: Me = SIGNED_OUT;
@@ -176,9 +178,11 @@ export const canRemoveFor = (me: Me, org: Pick<Org, "slug" | "type">) =>
 
 export const isStaff = (me: Me) => me.role !== "student";
 
+/** Log out. If it fails they stay signed in, and the Log out page says so. */
 export async function signOut() {
-  await browserClient()?.auth.signOut();
-  set({ ...SIGNED_OUT });
+  set({ loggingOut: true });
+  const result = await browserClient()?.auth.signOut();
+  set(result?.error ? { loggingOut: false } : { ...SIGNED_OUT });
 }
 
 /** Reload after a change made elsewhere (e.g. the Director changed roles). */

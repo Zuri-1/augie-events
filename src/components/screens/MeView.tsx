@@ -49,7 +49,7 @@ export function MeView() {
               ...(isStaff(me) ? [{ label: "New post", href: "/post/new" }] : []),
               ...(me.role === "director" || me.role === "im_staff" ? [{ label: "Admin", href: "/admin" }] : []),
               me.signedIn
-                ? { label: "Log out", href: "/", tone: "alert" as const, onSelect: signOut }
+                ? { label: "Log out", href: "/logout", tone: "alert" as const, onSelect: signOut }
                 : { label: "Sign in", href: "/" },
             ]}
           />
