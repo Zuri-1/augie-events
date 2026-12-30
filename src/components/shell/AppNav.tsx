@@ -5,7 +5,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { isStaff, useMe, type Me } from "@/lib/me";
+import { isStaff, signOut, useMe, type Me } from "@/lib/me";
 import {
   Bell,
   CalendarBlank,
@@ -13,6 +13,7 @@ import {
   House,
   PlusSquare,
   ShieldCheck,
+  SignOut,
   User,
   type Icon,
 } from "@phosphor-icons/react";
@@ -75,6 +76,19 @@ export function SidebarLinks({ pathname }: { pathname: string | null }) {
           </li>
         );
       })}
+      {/* Phones have this in the Me page's settings menu. */}
+      {me.signedIn && (
+        <li>
+          <Link
+            href="/logout"
+            onClick={signOut}
+            className="flex h-12 items-center gap-3 px-4 font-display text-[15px] font-bold text-soft uppercase hover:text-paper"
+          >
+            <SignOut size={22} weight="regular" aria-hidden />
+            Log out
+          </Link>
+        </li>
+      )}
     </ul>
   );
 }
