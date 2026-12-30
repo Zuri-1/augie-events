@@ -16,12 +16,18 @@ per step, run in order:
 11. `..._date_limits.sql` – no impossible dates
 12. `..._link_and_poster_checks.sql` – https links, fixed button labels, posters from our own storage
 13. `..._poster_cleanup.sql` – lets the app delete a poster with its post
+16. `..._signed_in_only.sql` – nobody reads anything without signing in (14 and 15 come
+    with the officer emails)
 
 ## Running it
 
 In the Supabase dashboard open **SQL Editor → New query**, paste each file in
 order and press **Run**. Run files 1 to 5 only once; running them twice fails
-because the tables already exist. Files 6 to 13 are safe to run again.
+because the tables already exist. Files 6 and up are safe to run again.
+
+**File 16:** first add `SUPABASE_SECRET_KEY` in Vercel and redeploy. The website
+reads events with that key, so without it the site would look empty. If you
+ever run file 3 or 6 again, run 16 again after it.
 
 (Later, with the Supabase CLI: `supabase link` then `supabase db push`.)
 
@@ -29,7 +35,7 @@ because the tables already exist. Files 6 to 13 are safe to run again.
 
 | | Read events | Like, save, follow | Post events | Remove any post | Change roles |
 |---|---|---|---|---|---|
-| Signed out | yes | | | | |
+| Signed out | | | | | |
 | Student | yes | own only | | | |
 | Exec | yes | own only | their clubs | | |
 | IM Staff | yes | own only | IMs | yes | |
