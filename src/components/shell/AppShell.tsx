@@ -9,7 +9,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { Logo } from "./Logo";
 import { NamePrompt } from "./NamePrompt";
-import { SignInPrompt } from "./SignInPrompt";
+import { SignedInOnly } from "./SignedInOnly";
 import {
   CurrentSidebarLinks,
   CurrentTabBarLinks,
@@ -27,7 +27,7 @@ export function AppShell({
   return (
     <div className="flex min-h-full flex-1">
       <NamePrompt />
-      <SignInPrompt aboveTabs={phoneTabs} />
+      <SignedInOnly />
       <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col gap-10 bg-ink px-4 py-8 lg:flex">
         <Link href="/feed" className="flex items-center gap-3 px-4 text-paper">
           <Logo width={36} priority />

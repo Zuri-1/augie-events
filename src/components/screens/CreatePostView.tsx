@@ -21,7 +21,6 @@ import { browserClient } from "@/lib/supabase/browser";
 import { httpsLink, signupLabel } from "@/lib/links";
 import { deletePosterFile } from "@/lib/posts";
 import { refreshCatalog } from "@/lib/actions";
-import Link from "next/link";
 import { useCatalog } from "@/components/data/CatalogProvider";
 
 const INPUT = "h-[46px] w-full bg-mist px-3 text-body text-ink outline-none focus:ring-2 focus:ring-augie-navy";
@@ -220,15 +219,8 @@ export function CreatePostView() {
         <ScreenHeader title="New post" backHref="/feed" />
         <Body className="gap-4">
           <p className="text-body text-slate lg:max-w-xl">
-            {me.signedIn
-              ? "Only Execs, IM Staff and the Director can post. Ask the Director to add you."
-              : "Sign in with your Augustana account to post."}
+            Only Execs, IM Staff and the Director can post. Ask the Director to add you.
           </p>
-          {!me.signedIn && (
-            <Link href="/" className="self-start bg-ink px-6 py-3 text-[15px] font-semibold text-paper">
-              Sign in
-            </Link>
-          )}
         </Body>
       </>
     );

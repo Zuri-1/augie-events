@@ -48,15 +48,13 @@ export function MeView() {
             items={[
               ...(isStaff(me) ? [{ label: "New post", href: "/post/new" }] : []),
               ...(me.role === "director" || me.role === "im_staff" ? [{ label: "Admin", href: "/admin" }] : []),
-              me.signedIn
-                ? { label: "Log out", href: "/logout", tone: "alert" as const, onSelect: signOut }
-                : { label: "Sign in", href: "/" },
+              { label: "Log out", href: "/logout", tone: "alert" as const, onSelect: signOut },
             ]}
           />
         </div>
         <p className="relative -mt-1.5 text-meta text-soft lg:-mt-3 lg:text-base">
           {!me.signedIn
-            ? "Sign in to save events and follow clubs"
+            ? "\u00a0" /* still loading */
             : me.following.length
             ? `Following ${me.following.length} ${me.following.length === 1 ? "club or IM" : "clubs and IMs"}`
             : "Not following any clubs or IMs yet"}

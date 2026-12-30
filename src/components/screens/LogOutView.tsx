@@ -39,9 +39,11 @@ export function LogOutView() {
                   Sign in again
                 </Link>
               )}
-              <Link href="/feed" className={PLAIN_LINK}>
-                Back to the feed
-              </Link>
+              {me.signedIn && (
+                <Link href="/feed" className={PLAIN_LINK}>
+                  Back to the feed
+                </Link>
+              )}
             </div>
           </>
         )}

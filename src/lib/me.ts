@@ -2,11 +2,12 @@
 // and follows.
 // Signed in: read from and written to the likes / saves / follows tables.
 // Row Level Security only lets each student touch their own rows.
-// Signed out: a tap asks them to sign in (components/shell/SignInPrompt.tsx).
+// Nobody uses the app signed out: proxy.ts sends them to the sign-in screen.
 
 import { useSyncExternalStore } from "react";
+import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { browserClient } from "./supabase/browser";
-import { GUEST_NAME, type Org } from "./data";
+import type { Org } from "./data";
 
 export type DbRole = "student" | "exec" | "im_staff" | "director";
 
@@ -22,14 +23,14 @@ export type Me = {
   saved: string[]; // event ids
   following: string[]; // group slugs
   addedToCalendar: string[]; // event ids, this visit only (Google keeps the real calendar)
-  askToSignIn: boolean; // they tapped Like, Save or Follow while signed out
+  signedOut: boolean; // checked, and nobody is signed in (false while we don't know yet)
   loggingOut: boolean; // Log out was tapped and hasn't finished yet
 };
 
 const SIGNED_OUT: Me = {
   signedIn: false,
   userId: null,
-  name: GUEST_NAME,
+  name: "",
   email: null,
   needsName: false,
   role: "student",
@@ -38,7 +39,7 @@ const SIGNED_OUT: Me = {
   saved: [],
   following: [],
   addedToCalendar: [],
-  askToSignIn: false,
+  signedOut: false,
   loggingOut: false,
 };
 
@@ -55,10 +56,12 @@ function set(next: Partial<Me>) {
 async function load() {
   const db = browserClient();
   if (!db) return;
-  const { data } = await db.auth.getUser();
+  const { data, error } = await db.auth.getUser();
   const user = data.user;
   if (!user) {
-    set({ ...SIGNED_OUT, addedToCalendar: me.addedToCalendar });
+    // No answer from Supabase (bad Wi-Fi, an outage) doesn't mean signed out.
+    if (error && isAuthRetryableFetchError(error)) return;
+    set({ ...SIGNED_OUT, signedOut: true });
     return;
   }
   const [profile, likes, saves, follows, execs] = await Promise.all([
@@ -77,8 +80,9 @@ async function load() {
     });
   set({
     signedIn: true,
+    signedOut: false,
     userId: user.id,
-    name: profile.data?.full_name || user.email?.split("@")[0] || GUEST_NAME,
+    name: profile.data?.full_name || user.email?.split("@")[0] || "",
     email: user.email ?? null,
     needsName: !names.error && Boolean(names.data) && !(names.data?.first_name && names.data?.last_name),
     role: (profile.data?.role as DbRole | undefined) ?? "student",
@@ -125,7 +129,7 @@ async function flip(
 ) {
   // Right after a page opens we may not know yet who this is.
   if (!me.signedIn) await firstLoad;
-  if (!me.signedIn) return set({ askToSignIn: true });
+  if (!me.signedIn) return;
   set({ [key]: toggled(me[key], value, on) });
   const result = await write();
   if (result?.error) set({ [key]: toggled(me[key], value, !on) });
@@ -158,8 +162,6 @@ export function setFollowing(org: { id: string; slug: string }, on: boolean) {
   });
 }
 
-export const closeSignInPrompt = () => set({ askToSignIn: false });
-
 export function markAddedToCalendar(eventId: string) {
   set({ addedToCalendar: toggled(me.addedToCalendar, eventId, true) });
 }
@@ -182,7 +184,7 @@ export const isStaff = (me: Me) => me.role !== "student";
 export async function signOut() {
   set({ loggingOut: true });
   const result = await browserClient()?.auth.signOut();
-  set(result?.error ? { loggingOut: false } : { ...SIGNED_OUT });
+  set(result?.error ? { loggingOut: false } : { ...SIGNED_OUT, signedOut: true });
 }
 
 /** Reload after a change made elsewhere (e.g. the Director changed roles). */
@@ -203,7 +205,7 @@ export async function saveName(first: string, last: string): Promise<string> {
 
 /** The name from Google, if any, split for the name form. */
 export function suggestedName(me: Me): [string, string] {
-  if (!me.name || me.name === GUEST_NAME || me.name === me.email?.split("@")[0]) return ["", ""];
+  if (!me.name || me.name === me.email?.split("@")[0]) return ["", ""];
   const [first, ...rest] = me.name.split(" ");
   return [first, rest.join(" ")];
 }

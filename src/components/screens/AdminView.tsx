@@ -5,7 +5,6 @@
 // - Reports (IM Staff and Director): remove a reported post or dismiss the report.
 
 import { useState } from "react";
-import Link from "next/link";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { HeaderTabs } from "@/components/ui/Tabs";
 import { HoldToConfirm, SlideAway } from "@/components/ui/HoldToConfirm";
@@ -128,11 +127,6 @@ export function AdminView() {
         <ScreenHeader title="Admin" backHref="/me" />
         <Body className="gap-4">
           <p className="text-body text-slate">Admin is for the Director and IM Staff.</p>
-          {!me.signedIn && (
-            <Link href="/" className="self-start bg-ink px-6 py-3 text-[15px] font-semibold text-paper">
-              Sign in
-            </Link>
-          )}
         </Body>
       </>
     );

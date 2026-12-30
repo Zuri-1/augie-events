@@ -1,7 +1,7 @@
 "use client";
 
 // Small buttons that change when tapped. Likes, saves and follows are kept in
-// the database (src/lib/me.ts); anyone signed out is asked to sign in first.
+// the database (src/lib/me.ts).
 
 import { useState } from "react";
 import { setFollowing, setLiked, setSaved, useMe } from "@/lib/me";
