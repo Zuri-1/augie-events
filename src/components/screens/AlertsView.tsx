@@ -19,9 +19,10 @@ export function AlertsView() {
 
   const deadlines = all
     .filter((e) => e.signupBy && daysBetween(today, e.signupBy) >= 0 && daysBetween(today, e.signupBy) <= 7)
-    .filter((e, i, list) => list.findIndex((x) => x.signupBy === e.signupBy) === i)
+    // One line per IM deadline, even if several of its events share it.
+    .filter((e, i, list) => !e.imSlug || list.findIndex((x) => x.imSlug === e.imSlug && x.signupBy === e.signupBy) === i)
     .sort((a, b) => a.signupBy!.localeCompare(b.signupBy!));
-  const fromFollowed = all.filter((e) => me.following.includes(e.orgSlug) && !e.signupBy && dayKey(e.start) >= today);
+  const fromFollowed = all.filter((e) => me.following.includes(e.orgSlug) && !deadlines.includes(e) && dayKey(e.start) >= today);
 
   return (
     <>
