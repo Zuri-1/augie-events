@@ -1,7 +1,7 @@
 // SIGN IN (/), the first screen
 // Why it exists: the first thing a student sees. It says what the app is in
 // one line, shows it's Augustana's (campus photo, seal, Viking), and has one
-// way in: sign in with an Augustana account (Google or an email link).
+// way in: sign in with an Augustana Google account.
 import { Suspense } from "react";
 import Image from "next/image";
 import { Logo } from "@/components/shell/Logo";

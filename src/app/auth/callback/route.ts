@@ -1,4 +1,4 @@
-// Where the sign-in email link and Google send people back to. Swaps the
+// Where Google sends people back to after sign-in. Swaps the
 // one-time code in the URL for a session cookie, then opens the feed.
 // The database turns away anyone without an @augustana.edu address.
 
@@ -10,12 +10,14 @@ export async function GET(request: NextRequest) {
   const code = url.searchParams.get("code");
   const back = (problem: string) => NextResponse.redirect(new URL(`/?error=${problem}`, url.origin));
 
-  // Supabase sends an error here when the database refuses the account.
-  if (url.searchParams.get("error")) return back("not-augustana");
-  if (!code) return back("link-expired");
+  // "access_denied" means they pressed Cancel on Google's page. Any other error
+  // is Supabase saying the database refused the account.
+  const problem = url.searchParams.get("error");
+  if (problem) return back(problem === "access_denied" ? "not-finished" : "not-augustana");
+  if (!code) return back("not-finished");
 
   const db = await serverClient();
   const { error } = await db.auth.exchangeCodeForSession(code);
-  if (error) return back("link-expired");
+  if (error) return back("not-finished");
   return NextResponse.redirect(new URL("/feed", url.origin));
 }

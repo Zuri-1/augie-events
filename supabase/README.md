@@ -43,9 +43,9 @@ by the database itself.
 - **URL Configuration:** Site URL `http://localhost:3000` for now (your Vercel
   address once it's live). Add `http://localhost:3000/**` and your Vercel
   address with `/**` to Redirect URLs.
-- **Email** (on by default): students get a one-tap sign-in link. Supabase's
-  built-in mailer only sends a few emails an hour, fine for testing. Before
-  launch, add your own SMTP under Authentication → Emails.
+- **Email:** turn this provider **off** (Sign In / Providers → Email). The app
+  only uses Google. While it's on, strangers can still make password accounts by
+  calling Supabase directly.
 - **Google:**
   1. In Google Cloud Console → APIs & Services → Credentials, create an
      OAuth client ID of type *Web application*.

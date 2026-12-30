@@ -1,7 +1,7 @@
 "use client";
 
-// Asks for a first and last name the first time someone signs in (an email
-// link doesn't carry one), and for anyone signed in with no name saved yet.
+// Asks for a first and last name the first time someone signs in (filled in
+// from Google when it has one), and for anyone with no name saved yet.
 // The name shows on posts ("Posted by"), on Me, and in the Director's Admin list.
 // Covers the page until it's filled in, so every account has a real name.
 
