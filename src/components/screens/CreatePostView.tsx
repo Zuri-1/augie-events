@@ -87,6 +87,8 @@ export function CreatePostView() {
   const [saveError, setSaveError] = useState("");
   const [link, setLink] = useState("");
   const [details, setDetails] = useState("");
+  const [closeDate, setCloseDate] = useState("");
+  const [closeTime, setCloseTime] = useState("23:59");
   const [preview, setPreview] = useState(false);
   const [fileError, setFileError] = useState("");
   const [tried, setTried] = useState(false);
@@ -120,12 +122,17 @@ export function CreatePostView() {
   // updates as the fields get filled in.
   const missing = [!title.trim() && "title", !date && "date", !time && "start time", !endTime && "end time", !place.trim() && "place"].filter(Boolean);
   const signupUrl = httpsLink(link);
+  const signupBy = closeDate && `${closeDate}T${closeTime || "23:59"}`;
   const wrong =
     date && !inRange(date)
       ? "Check the year in the date."
       : link.trim() && !signupUrl
         ? "Use a full link that starts with https://"
-        : "";
+        : signupBy && !inRange(signupBy)
+          ? "Check the year in the sign-up deadline."
+          : signupBy && signupBy > `${date}T${time}`
+            ? "Sign-ups need to close before the event starts."
+            : "";
   const error =
     saveError || fileError || (tried && (missing.length ? `Add the ${missing.join(", ")} before publishing.` : wrong));
 
@@ -169,6 +176,7 @@ export function CreatePostView() {
           starts_at: fromCentral(startsAt),
           ends_at: fromCentral(`${nextDay ? addDays(date, 1) : date}T${endTime}`),
           location: place.trim(),
+          signup_by: signupBy ? fromCentral(signupBy) : null,
           description: details.trim(),
           signup_url: signupUrl ?? "",
           signup_label: signupLabel(org.type, signupUrl),
@@ -198,7 +206,11 @@ export function CreatePostView() {
   const feedPreview = start && (
     <div className="flex flex-col gap-3">
       <EventSummary start={start} kicker={orgLabel(org)} title={draft.title} location={place || "Place"} />
-      <PosterArt event={{ ...draft, start }} kicker={orgLabel(org)} />
+      <PosterArt
+        event={{ ...draft, start }}
+        kicker={orgLabel(org)}
+        tag={signupBy && inRange(signupBy) ? `Sign-ups close ${dayLabel(signupBy)}` : undefined}
+      />
     </div>
   );
 
@@ -330,6 +342,20 @@ export function CreatePostView() {
               <Field id="u" label="Sign-up or RSVP link (optional)" hint="For IMs, paste the IMLeagues page.">
                 <input id="u" type="url" value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://www.imleagues.com/..." className={INPUT} />
               </Field>
+              <div className="flex gap-2.5">
+                <div className="min-w-0 flex-1">
+                  <Field id="cd" label="Sign-ups close (optional)">
+                    <input id="cd" type="date" max="2099-12-31" value={closeDate} onChange={(e) => setCloseDate(e.target.value)} className={INPUT} />
+                  </Field>
+                </div>
+                {closeDate && (
+                  <div className="min-w-0 flex-1">
+                    <Field id="ct" label="At">
+                      <input id="ct" type="time" value={closeTime} onChange={(e) => setCloseTime(e.target.value)} className={INPUT} />
+                    </Field>
+                  </div>
+                )}
+              </div>
               <Field id="x" label="Details (optional)">
                 <textarea
                   id="x"

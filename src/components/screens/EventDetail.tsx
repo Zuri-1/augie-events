@@ -5,7 +5,7 @@ import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { Body, EventActions, InfoRows, PosterArt, SectionLabel } from "@/components/ui/blocks";
 import { ReactBar, ShareButton } from "@/components/ui/interactive";
 import { ManagePost } from "@/components/ui/ManagePost";
-import { dayLabel, weekdayShort, whenLabel } from "@/lib/dates";
+import { dayLabel, whenLabel } from "@/lib/dates";
 import { categoryLabel, type EventPost } from "@/lib/data";
 
 export function EventDetail({ event, extra }: { event: EventPost; extra?: React.ReactNode }) {
@@ -28,7 +28,7 @@ export function EventDetail({ event, extra }: { event: EventPost; extra?: React.
         <div className="-mx-5 lg:sticky lg:top-10 lg:mx-0">
           <PosterArt
             event={event}
-            tag={event.signupBy ? `Sign-ups close ${weekdayShort(event.signupBy)}` : undefined}
+            tag={event.signupBy ? `Sign-ups close ${dayLabel(event.signupBy)}` : undefined}
             kicker={categoryLabel(event)}
           />
         </div>

@@ -11,7 +11,7 @@ import { Body, EventActions, EventSummary, PosterArt, SectionLabel } from "@/com
 import { ReactBar } from "@/components/ui/interactive";
 import { PageSkeleton } from "@/components/ui/Skeleton";
 import { clearJustPosted, getJustPosted, useAllEvents } from "@/lib/local-posts";
-import { dayKey, relativeDay, timeLabel, weekdayShort, daysBetween } from "@/lib/dates";
+import { dayKey, dayLabel, relativeDay, timeLabel, weekdayShort, daysBetween } from "@/lib/dates";
 import { useToday } from "@/lib/today";
 import { categoryLabel, isIm, type EventPost } from "@/lib/data";
 import { useMe } from "@/lib/me";
@@ -60,7 +60,7 @@ function FeedPost({ event: e, justPosted = false }: { event: EventPost; justPost
         <PosterArt
           event={e}
           kicker={categoryLabel(e)}
-          tag={e.signupBy ? `Sign-ups close ${weekdayShort(e.signupBy)}` : undefined}
+          tag={e.signupBy ? `Sign-ups close ${dayLabel(e.signupBy)}` : undefined}
         />
       </Link>
       <EventActions event={e} />
