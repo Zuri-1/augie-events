@@ -12,7 +12,7 @@ import { useRouter } from "next/navigation";
 import { ImageSquare } from "@phosphor-icons/react/ssr";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { Body, EventSummary, PosterArt, WIDE } from "@/components/ui/blocks";
-import { addHours, fromCentral, inRange } from "@/lib/dates";
+import { addDays, addHours, dayLabel, fromCentral, inRange } from "@/lib/dates";
 import { useToday } from "@/lib/today";
 import { markJustPosted } from "@/lib/local-posts";
 import { orgLabel } from "@/lib/data";
@@ -79,6 +79,7 @@ export function CreatePostView() {
   const [title, setTitle] = useState("");
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
+  const [pickedEnd, setEnd] = useState<string | null>(null);
   const [place, setPlace] = useState("");
   const [picked, setGroup] = useState("");
   const [imId, setImId] = useState("");
@@ -97,6 +98,10 @@ export function CreatePostView() {
   const group = picked || orgs[0]?.slug || "";
   const org = orgs.find((o) => o.slug === group);
   const today = useToday();
+  // Ends 2 hours after the start until someone picks another time. An end
+  // time at or before the start means after midnight, so the next day.
+  const endTime = pickedEnd ?? (time ? addHours(`2027-01-01T${time}`, 2).slice(11) : "");
+  const nextDay = Boolean(time && endTime && endTime <= time);
   // Until a date is picked, the preview shows today at 7 PM.
   const start = date && time ? `${date}T${time}` : today && `${date || today}T${time || "19:00"}`;
   const draft = { start, title: title || "Your event", posterTitle: splitTitle(title || "Your event"), poster };
@@ -113,7 +118,7 @@ export function CreatePostView() {
 
   // What's still empty. Shown only after a first try at Publish, and it
   // updates as the fields get filled in.
-  const missing = [!title.trim() && "title", !date && "date", !time && "time", !place.trim() && "place"].filter(Boolean);
+  const missing = [!title.trim() && "title", !date && "date", !time && "start time", !endTime && "end time", !place.trim() && "place"].filter(Boolean);
   const signupUrl = httpsLink(link);
   const wrong =
     date && !inRange(date)
@@ -162,7 +167,7 @@ export function CreatePostView() {
           poster_line2: line2,
           poster_url: posterUrl,
           starts_at: fromCentral(startsAt),
-          ends_at: fromCentral(addHours(startsAt, 2)),
+          ends_at: fromCentral(`${nextDay ? addDays(date, 1) : date}T${endTime}`),
           location: place.trim(),
           description: details.trim(),
           signup_url: signupUrl ?? "",
@@ -283,15 +288,18 @@ export function CreatePostView() {
               <Field id="t" label="Title">
                 <input id="t" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="3v3 Basketball tip-off" className={INPUT} />
               </Field>
+              <Field id="d" label="Date" hint={today && date && inRange(date) && date < today ? "This date has already passed." : undefined}>
+                <input id="d" type="date" max="2099-12-31" value={date} onChange={(e) => setDate(e.target.value)} className={INPUT} />
+              </Field>
               <div className="flex gap-2.5">
                 <div className="min-w-0 flex-1">
-                  <Field id="d" label="Date">
-                    <input id="d" type="date" max="2099-12-31" value={date} onChange={(e) => setDate(e.target.value)} className={INPUT} />
+                  <Field id="tm" label="Starts">
+                    <input id="tm" type="time" value={time} onChange={(e) => setTime(e.target.value)} className={INPUT} />
                   </Field>
                 </div>
                 <div className="min-w-0 flex-1">
-                  <Field id="tm" label="Time">
-                    <input id="tm" type="time" value={time} onChange={(e) => setTime(e.target.value)} className={INPUT} />
+                  <Field id="te" label="Ends" hint={nextDay && date && inRange(date) ? `Ends ${dayLabel(addDays(date, 1))}.` : undefined}>
+                    <input id="te" type="time" value={endTime} onChange={(e) => setEnd(e.target.value)} className={INPUT} />
                   </Field>
                 </div>
               </div>
