@@ -6,7 +6,8 @@
 // the lists are just empty and the app still works.
 
 import { cacheLife, cacheTag } from "next/cache";
-import { publicClient } from "./supabase/public";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { listReader, publicClient } from "./supabase/public";
 import { inRange } from "./dates";
 import { httpsLink, imleaguesLink, posterFile, signupLabel } from "./links";
 import { EMPTY_CATALOG, type Catalog, type EventPost, type Im, type Org, type OrgType } from "./data";
@@ -157,10 +158,31 @@ export async function getCatalog(): Promise<Catalog> {
   cacheLife("minutes");
   cacheTag("catalog");
 
-  const db = publicClient();
-  if (!db) return EMPTY_CATALOG;
+  const reader = listReader();
+  const everyone = publicClient();
+  if (!everyone) return EMPTY_CATALOG;
 
-  const [orgsRes, imsRes, eventsRes] = await Promise.all([
+  // The server key first; the public key covers a database where file 16
+  // (supabase/migrations) hasn't been run yet.
+  let lists = await readLists(reader ?? everyone);
+  if (lists.error && reader) lists = await readLists(everyone);
+  if (lists.error) {
+    // Most likely the SQL in supabase/migrations hasn't been run yet.
+    console.error("Supabase: couldn't load events.", lists.error.message);
+    return EMPTY_CATALOG;
+  }
+
+  const orgs = (lists.orgs as OrgRow[]).map(toOrg);
+  const ims = (lists.ims as ImRow[]).map(toIm);
+  const orgById = new Map(orgs.map((o) => [o.id, o]));
+  const imById = new Map(ims.map((i) => [i.id, i]));
+  const events = (lists.events as EventRow[]).flatMap((r) => toEvent(r, orgById, imById) ?? []);
+
+  return { orgs, ims, events };
+}
+
+async function readLists(db: SupabaseClient) {
+  const [orgs, ims, events] = await Promise.all([
     db
       .from("orgs")
       .select("id, slug, name, type, category, description, meets, member_count, instagram, org_officers (name, title, email, sort_order)")
@@ -170,20 +192,7 @@ export async function getCatalog(): Promise<Catalog> {
     db.from("events").select("*").order("starts_at"),
   ]);
 
-  const error = orgsRes.error ?? imsRes.error ?? eventsRes.error;
-  if (error) {
-    // Most likely the SQL in supabase/migrations hasn't been run yet.
-    console.error("Supabase: couldn't load events.", error.message);
-    return EMPTY_CATALOG;
-  }
-
-  const orgs = (orgsRes.data as OrgRow[]).map(toOrg);
-  const ims = (imsRes.data as ImRow[]).map(toIm);
-  const orgById = new Map(orgs.map((o) => [o.id, o]));
-  const imById = new Map(ims.map((i) => [i.id, i]));
-  const events = (eventsRes.data as EventRow[]).flatMap((r) => toEvent(r, orgById, imById) ?? []);
-
-  return { orgs, ims, events };
+  return { orgs: orgs.data, ims: ims.data, events: events.data, error: orgs.error ?? ims.error ?? events.error };
 }
 
 export const getOrg = async (slug: string) => (await getCatalog()).orgs.find((o) => o.slug === slug);
